@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>SUPER FIGHTER II X — ブラウザ対戦格闘</title>
 <style>
-  html,body{margin:0;padding:0;background:#07070f;height:100%;overscroll-behavior:none;}
+  /* touch-action:manipulation でダブルタップズームを無効化（スクロール等のパンは許可） */
+  html,body{margin:0;padding:0;background:#07070f;height:100%;overscroll-behavior:none;touch-action:manipulation;}
   body{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;font-family:"Courier New",monospace;}
   canvas{image-rendering:auto;width:min(96vw,896px);aspect-ratio:16/9;background:#000;box-shadow:0 0 60px rgba(255,80,0,.15);touch-action:none;}
   #note{color:#665;font-size:11px;margin-top:8px;}
@@ -594,9 +595,10 @@ for(const c of ['ryuji','aoi','bront','sayo','gouma','kensei','prism'])
 // プリズムガード専用の追加ボイス（ガード成功時）。他キャラには無いので prism のみロード（不要な404を避ける）。
 SND_FILES['v_prism_guard1']='assets/voice/prism-guard1.mp3';
 SND_FILES['v_prism_guard2']='assets/voice/prism-guard2.mp3';
-SND_FILES['v_prism_win2']='assets/voice/prism-win2.mp3';
-SND_FILES['v_prism_win3']='assets/voice/prism-win3.mp3';
-SND_FILES['v_prism_win4']='assets/voice/prism-win4.mp3';
+// 勝利ボイスのバリエーション（win1固定のキャラは記載不要）。ロードとランダム再生の両方がこの表を参照。
+const WIN_POOL={ prism:['win1','win2','win3','win4'], aoi:['win1','win2'], sayo:['win1','win2'] };
+for(const [c,pool] of Object.entries(WIN_POOL))
+  for(const k of pool.slice(1)) SND_FILES['v_'+c+'_'+k]='assets/voice/'+c+'-'+k+'.mp3';
 
 function loadSounds(){
   for(const [k,url] of Object.entries(SND_FILES)){
@@ -630,7 +632,7 @@ function voice(f,kind,vol,opts){
   if(!opts.force && f._vcd!=null && game.frame < f._vcd) return;
   f._vcd = game.frame + (opts.cd!=null ? opts.cd : 16);
   let key='v_'+vc+'_'+kind;
-  if(vc==='prism' && kind==='win1') key='v_prism_'+pick(['win1','win2','win3','win4']);
+  if(kind==='win1' && WIN_POOL[vc]) key='v_'+vc+'_'+pick(WIN_POOL[vc]);
   playSnd(key, vol==null?0.8:vol);
 }
 
@@ -684,11 +686,11 @@ const BGM_TRACKS={
   neon:  'assets/bgm/neon.mp3',    // Lightning Brain
   boss:  'assets/bgm/boss.mp3',    // Attack of the Cyborg Legion
   // 追加ステージは雰囲気の近い既存曲を流用
-  subway:  'assets/bgm/neon.mp3',
-  tropical:'assets/bgm/harbor.mp3',
-  temple:  'assets/bgm/harbor.mp3',
-  helipad: 'assets/bgm/neon.mp3',
-  rainy:   'assets/bgm/neon.mp3',
+  subway:  'assets/bgm/subway.mp3',   // reflectable
+  tropical:'assets/bgm/tropical.mp3', // イクスゲイナー
+  temple:  'assets/bgm/temple.mp3',   // 雪椿
+  helipad: 'assets/bgm/helipad.mp3',  // Mid-range Strength
+  rainy:   'assets/bgm/rainy.mp3',    // dear Dragon
 };
 function bgmStart(){
   const track=(p2 && p2.chr.boss) ? 'boss' : game.stage;
@@ -728,6 +730,15 @@ window.addEventListener('keydown',e=>{
 function touchEnable(){ document.body.classList.add('touch-on'); }
 if(window.matchMedia && matchMedia('(pointer: coarse)').matches) touchEnable();
 window.addEventListener('touchstart',()=>{ touchEnable(); audio(); },{passive:true});
+// iOS Safari は user-scalable=no を無視するため、ピンチ／ダブルタップズームをJSでも抑止。
+// （touch-action:manipulation の効かない旧Safari向けの保険を兼ねる）
+document.addEventListener('gesturestart',e=>e.preventDefault());
+let _lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=performance.now();
+  if(now-_lastTouchEnd<350) e.preventDefault();   // 連続タップ＝ダブルタップズームを無効化
+  _lastTouchEnd=now;
+},{passive:false});
 
 // keys[]の立ち上がりエッジで pressed にも積む（メニュー操作・ボタン入力の両対応）
 function touchKey(k,v){
@@ -1969,6 +1980,7 @@ function drawTitle(){
   pxText('飛び道具:↓↘→P  対空:→↓↘P  突進/移動:↓↙←K  投げ:接近して前＋P',W/2,452,13,'#ffd24a');
   pxText('超必: ゲージMAXで ↓↘→K   ブロント: ←↙↓↘→P コマ投げ   M: BGM',W/2,470,13,'#ffd24a');
   pxText('プリズムガード: ↓↘→P ビーム / ↓↙←K 足元ビーム / ↓↘→↓↘→P 巨大ビーム超必',W/2,488,12,'#7fd4ff');
+  pxText('BGM: MusMus / SE: 効果音ラボ / VOICE: フリーボイス素材屋すぱらんど',W/2,501,10,'#776655');
 }
 
 function drawCharPreview(key,cx,baseY,scale,filt){
