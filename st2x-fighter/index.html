@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <title>SUPER FIGHTER II X — ブラウザ対戦格闘</title>
 <style>
   /* touch-action:manipulation でダブルタップズームを無効化（スクロール等のパンは許可） */
@@ -97,7 +98,7 @@ const F_BRONT=[
  [881,683,188,124,94,123],[1103,770,198,77,99,76],[1336,701,169,127,84,126],[1581,678,131,145,65,144],
 ];
 const F_SAYO=[
- [60,26,129,192,64,191],[287,26,118,192,59,191],[504,27,126,191,63,190],[735,27,126,191,63,190],
+ [64,30,121,188,60,187],[287,33,119,185,59,184],[507,31,120,187,60,186],[735,27,126,191,63,190],
  [951,33,122,185,61,184],[1157,27,124,191,62,190],[1380,27,118,191,59,190],[1594,29,128,189,64,188],
  [68,288,94,128,47,127],[283,295,91,122,45,121],[506,308,169,114,84,113],[732,311,184,111,92,110],
  [940,260,151,162,75,161],[1156,260,157,162,78,161],[1355,252,146,175,73,174],[1576,252,144,175,72,174],
@@ -152,6 +153,16 @@ const EXTRA_PRISM={
   airHitRecoil:[18,19,20], upsideDownFlipFall:[21,22,23], wallBounceHurt:[24,25],
   hardKnockdownBounce:[26,27], getupRecovery:[28,29], superBeamBrace:30, superBeamRecoil:31
 };
+// サヨ追加モーションシート（char-sayo-extra.png / 8x2）。
+// 0-7: スパイラルアロー、8-11: キャノンスパイク。未ロード時は既存 ROLES_GEN へフォールバック。
+const EXTRA_SAYO={
+  // 0:飛び蹴り(起動) 1:腹側ドリル 2:背中側ドリル 3:着地 4:片膝ガード
+  spiralArrow:[0,1,2,1,2,3],
+  // 8:蹴り上げ 9:宙返り前半(倒立) 10:宙返り後半(水平) 11:降下 12:すかし上昇(蹴り伸び切り)
+  cannonSpike:[8,9,10,11],
+  cannonSpikeRise:12,
+  cannonSpikeLand:4
+};
 
 // ================= キャラクター定義 =================
 const CHARS={
@@ -172,9 +183,10 @@ const CHARS={
          supGrab:{name:'スクラップサイクロン', dmg:34, range:66},
          sup:{type:'rush', name:'スクラップサイクロン', spd:9.5, dmg:30, dur:22} }},
   sayo:{ id:'sayo', name:'サヨ', title:'夜路地の影足', img:'sayo', frames:F_SAYO, scale:1.04, spd:1.2, roles:ROLES_GEN, voice:'sayo',
+    extraImg:'sayox', extraFrames:null, extra:EXTRA_SAYO,
     sp:{ fb:{type:'rush', name:'閃影スライド', spd:12, dmg:10, dur:16, low:true},
-         dp:{name:'月影膝', dmg:14, vy:-15.5},
-         tatsu:{type:'move', name:'扇歩', spd:9, dur:10},
+         dp:{name:'キャノンスパイク', dmg:16, vy:-15.8, backflip:true},
+         tatsu:{type:'rush', name:'スパイラルアロー', spd:12.5, dmg:13, dur:24, low:true, extra:'spiralArrow'},
          mash:{name:'百裂掌', dmg:4},
          sup:{type:'rush', name:'夜霞三連', spd:13, dmg:30, dur:20, low:true} }},
   gouma:{ id:'gouma', name:'ゴウマ', title:'無敗の実験格闘家', img:'gouma', frames:F_GOUMA, scale:1.24, roles:ROLES_GOUMA, voice:'gouma', boss:true,
@@ -408,7 +420,7 @@ function getFrameIdx(f){
 // story-draft.js PRISM_GUARD_EXTRA_FRAMES の定義（EXTRA_PRISM）をそのまま参照する。
 function prismExtra(f){
   const c=f.chr, E=c.extra;
-  if(!E || !c.extraFrames) return null;
+  if(c.id!=='prismGuard' || !E || !c.extraFrames) return null;
   // beam状態は基本シート（ROLES_PRISM.beam）を使用。追加シートの30/31はビーム爆発主体でキャラ不可視のため不使用
   if(f.state==='dp'){ const a=E.risingBoot; return a[Math.min(a.length-1,(f.t/6)|0)]; } // 13-15: ライジングプリズム
   if(f.state==='block') return E.guardRecoil[f.crouchHeld?1:0];                          // 16/17: ガード硬直
@@ -416,6 +428,26 @@ function prismExtra(f){
     if(f.airAtk && f.airAtk.drop){ const a=E.upsideDownFlipFall; return a[(f.airAtk.t>>2)%a.length]; } // 21-23: フォトンドロップ
     if(f.airAtk){ const a=E.longSideKick; return a[Math.min(a.length-1,(f.airAtk.t/5)|0)]; }           // 10-12: 空中キック
     const a=E.risingBoot; return f.vy<0 ? a[1] : a[2];                                                  // 上昇/下降
+  }
+  return null;
+}
+
+// サヨ: 追加モーションシートを使う状態なら extraFrames のインデックスを返す。
+function sayoExtra(f){
+  if(f.chr.id!=='sayo' || !f.chr.extraFrames || !f.chr.extra) return null;
+  const E=f.chr.extra;
+  if(f.state==='rush' && f.rushCfg && f.rushCfg.extra==='spiralArrow'){
+    const a=E.spiralArrow;
+    return a[Math.min(a.length-1, Math.floor(f.t / 4))];   // 6コマ×4tick=dur24
+  }
+  if(f.state==='dp'){
+    // すかし時: 蹴り伸び切りポーズのまま斜め上昇、画面上端を抜けたら降下コマ
+    if(f.dpCfg && f.dpCfg.rise) return f.dpCfg.riseFall ? E.cannonSpike[3] : E.cannonSpikeRise;
+    const a=E.cannonSpike;
+    return a[Math.min(a.length-1, Math.floor(f.t / 10))];   // 蹴り上げ~t9(判定t3-16)→倒立→水平→降下、滞空~40tick
+  }
+  if(f.state==='dpland' && f.dpCfg && f.dpCfg.extra==='cannonSpike'){
+    return E.cannonSpikeLand;   // 片膝ガード(S-05)で着地
   }
   return null;
 }
@@ -537,6 +569,7 @@ function loadAssets(){
     ['ryuji','assets/char-ryuji.png'],
     ['bront','assets/char-bront.png'],
     ['sayo','assets/char-sayo.png'],
+    ['sayox','assets/char-sayo-extra.png'],
     ['gouma','assets/char-gouma.png'],
     ['kensei','assets/char-kensei-nova.png'],
     ['prism','assets/char-prism-guard.png'],
@@ -568,6 +601,7 @@ function loadAssets(){
       // ハイキック(13/14)等は隣ポーズが近く巻き込むため対象外。
       else if(key==='prism') CHARS.prismGuard.frames=sliceSheetByGrid(im,8,4,new Set([28]),new Set([11,12,20,26,27,28]));
       else if(key==='prismx') CHARS.prismGuard.extraFrames=sliceSheetByGrid(im,8,4);
+      else if(key==='sayox') CHARS.sayo.extraFrames=sliceSheetByGrid(im,8,2);
       done();
     };
     im.onerror=done;
@@ -875,7 +909,7 @@ class Fighter{
     this.hp=100; this.meter=0;
     this.state='idle'; this.t=0; this.stun=0; this.frame=0;
     this.atkName=null; this.atk=null; this.hitConsumed=true;
-    this.airAtk=null; this.fbSpawned=false; this.fbSuper=false; this.rushCfg=null;
+    this.airAtk=null; this.fbSpawned=false; this.fbSuper=false; this.rushCfg=null; this.dpCfg=null;
     this.flashT=0; this.lastDir=5; this.hist=[];
     this.inpBack=false; this.crouchHeld=false;
     this.aiT=0; this.aiPlan='idle'; this.aiNew=false;
@@ -914,6 +948,7 @@ class Fighter{
       const a=this.atk;
       if(this.t>=a.startup && this.t<a.startup+a.active) return this.worldBox(a.box);
     }
+    if(this.state==='dp' && this.dpCfg && this.dpCfg.rise && !this.dpCfg.riseFall) return this.worldBox({x:-2,y:-170,w:46,h:120}); // すかし上昇中: 蹴り脚+前方
     if(this.state==='dp' && this.t>=3 && this.t<=16) return this.worldBox({x:-4,y:-134,w:44,h:84});
     if(this.state==='rush' && this.rushCfg && this.t>=3 && this.t<=18){
       const low=this.rushCfg.low;
@@ -1065,7 +1100,7 @@ class Fighter{
         return;
       }
     }
-    this.state='dp'; this.t=0; this.vy=d.vy; this.hitConsumed=false; SFX.dp();
+    this.state='dp'; this.t=0; this.vy=d.vy; this.dpCfg=d.backflip?{backflip:true,extra:'cannonSpike'}:null; this.hitConsumed=false; SFX.dp();
     voice(this,'special1',0.9,{force:true,cd:22});
   }
   takeHit(dmg,dir,kd){
@@ -1128,8 +1163,20 @@ class Fighter{
         break;
       case 'dp':
         this.t++;
-        this.y+=this.vy; this.vy+=0.78;
-        this.x+=this.facing*2.2;
+        if(this.dpCfg && this.dpCfg.rise){
+          if(!this.dpCfg.riseFall){
+            // すかしキャノンスパイク: 蹴り伸び切りのまま50度斜め上へ画面上端まで一定速上昇
+            this.x+=this.facing*7.7; this.y-=9.2;
+            if(this.y<-10){ this.dpCfg.riseFall=true; this.vy=0; }
+          }else{
+            this.y+=this.vy; this.vy+=0.78; this.x+=this.facing*0.5;
+          }
+        }else{
+          this.y+=this.vy; this.vy+=0.78;
+          this.x+=this.dpCfg&&this.dpCfg.backflip ? this.facing*(this.t<14?1.4:-2.0) : this.facing*2.2;
+          // 蹴り上げコマ(t0-9)の間に当たらなかったら、すかし上昇へ分岐
+          if(this.dpCfg&&this.dpCfg.backflip && this.t===10 && !this.hitConsumed) this.dpCfg.rise=true;
+        }
         if(this.y>=GROUND && this.t>6){ this.y=GROUND; this.vy=0; this.state='dpland'; this.t=22; }
         break;
       case 'fb':
@@ -1242,7 +1289,7 @@ class Fighter{
           const dist=Math.abs(opp.x-this.x);
           if(this.chr.sp.supAlt && this.meter>=100 && this.checkSeq([2,1,4,2,1,4])){ this.specialBeam(true); }   // 214214P スーパー・レイバースト
           else if(this.chr.sp.cmdGrab && this.checkSeq([6,3,2,1,4])){ this.cmdGrab(opp); }
-          else if(this.checkSeq([6,2,3])) this.specialDP();
+          else if(this.checkSeq([6,2,3]) || this.checkSeq([6,2,6])) this.specialDP();
           else if(this.checkSeq([2,3,6])){
             if(this.meter>=100 && this.checkSeq([2,3,6,2,3,6])) this.specialFB(true);   // 236236P（プリズムは beam に委譲）
             else this.specialFB(false);
@@ -1264,8 +1311,8 @@ class Fighter{
           const backHeld=(this.facing===1?inp.left:inp.right);
           if(this.chr.sp.opticSweep && this.checkSeq([2,3,6])){ this.specialOptic(); }   // 236K ロー・レイ
           else if(this.checkSeq([2,3,6]) && this.meter>=100) this.specialFB(true);
-          else if(this.checkSeq([2,1,4]) && this.specialTatsu()){ /* 214K */ }
-          else if(this.checkSeq([6,2,3])) this.specialDP();
+          else if((this.checkSeq([2,1,4]) || this.checkSeq([2,4])) && this.specialTatsu()){ /* 214K / 24K */ }
+          else if(this.checkSeq([6,2,3]) || this.checkSeq([6,2,6])) this.specialDP();
           else{
             const pose=this.state==='crouch'?'c':'s';
             const str= fwdHeld?'m': backHeld?'h':'l';
@@ -1286,8 +1333,8 @@ class Fighter{
     ctx.fillStyle='rgba(0,0,0,.42)';
     ctx.beginPath(); ctx.ellipse(f.x,GROUND+5,32,8,0,0,Math.PI*2); ctx.fill();
 
-    // プリズムガード: 一部の状態は追加モーションシート（char-prism-guard-extra.png）から描画する
-    const exIdx=prismExtra(f);
+    // 一部キャラの状態は追加モーションシートから描画する（未ロード時は通常フレームへフォールバック）
+    const exIdx=prismExtra(f) ?? sayoExtra(f);
     let src, frameArr;
     if(exIdx!=null && IMGS[f.chr.extraImg] && f.chr.extraFrames){
       src=IMGS[f.chr.extraImg]; frameArr=f.chr.extraFrames[exIdx];
@@ -1300,7 +1347,9 @@ class Fighter{
     const [sx,sy,sw,sh,cx,footY]=frameArr;
     const sc=f.chr.scale;
     const dw=sw*sc, dh=sh*sc;
-    const ox=cx*sc, oy=footY*sc;
+    let ox=cx*sc, oy=footY*sc;
+    // サヨ・スパイラルアロー: 回転中(起動/着地コマ以外)は低空を飛ぶよう少し浮かせる
+    if(f.chr.id==='sayo' && f.state==='rush' && f.rushCfg && f.rushCfg.extra==='spiralArrow' && f.t>=4 && f.t<20) oy+=14;
 
     ctx.save();
     ctx.translate(f.x, f.y);
