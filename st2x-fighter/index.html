@@ -923,7 +923,11 @@ class Fighter{
   invul(){
     if(this.state==='getup') return true;
     if(this.state==='down') return true;
-    if(this.state==='dp' && this.t<8) return true;
+    if(this.state==='dp'){
+      // サヨ・キャノンスパイク: 出始め1フレームだけ全身無敵。他キャラの昇龍は従来通り(t<8)
+      if(this.dpCfg && this.dpCfg.extra==='cannonSpike') return this.t<=1;
+      return this.t<8;
+    }
     return false;
   }
   hurtbox(){
@@ -949,7 +953,12 @@ class Fighter{
       if(this.t>=a.startup && this.t<a.startup+a.active) return this.worldBox(a.box);
     }
     if(this.state==='dp' && this.dpCfg && this.dpCfg.rise && !this.dpCfg.riseFall) return this.worldBox({x:-2,y:-170,w:46,h:120}); // すかし上昇中: 蹴り脚+前方
-    if(this.state==='dp' && this.t>=3 && this.t<=16) return this.worldBox({x:-4,y:-134,w:44,h:84});
+    if(this.state==='dp' && this.t>=3 && this.t<=16){
+      // サヨ・キャノンスパイク: 出始め(t3-9)は真上でなく横にも広い判定、以降は従来通り
+      if(this.dpCfg && this.dpCfg.extra==='cannonSpike')
+        return this.worldBox(this.t<=9 ? {x:-14,y:-140,w:78,h:88} : {x:-4,y:-134,w:44,h:84});
+      return this.worldBox({x:-4,y:-134,w:44,h:84});
+    }
     if(this.state==='rush' && this.rushCfg && this.t>=3 && this.t<=18){
       const low=this.rushCfg.low;
       return this.worldBox({x:4,y:low?-40:-86,w:54,h:low?36:56});
@@ -1173,11 +1182,20 @@ class Fighter{
           }
         }else{
           this.y+=this.vy; this.vy+=0.78;
-          this.x+=this.dpCfg&&this.dpCfg.backflip ? this.facing*(this.t<14?1.4:-2.0) : this.facing*2.2;
+          // backflip(キャノンスパイク): 出始めから前方へ強めに踏み切り、斜め上ジャンプ軌道にする。
+          // 前方初速を徐々に減衰→t10以降は宙返りで後方へ戻す。
+          this.x+=this.dpCfg&&this.dpCfg.backflip
+            ? this.facing*(this.t<10 ? Math.max(1.2, 5.6-this.t*0.5) : -2.0)
+            : this.facing*2.2;
           // 蹴り上げコマ(t0-9)の間に当たらなかったら、すかし上昇へ分岐
           if(this.dpCfg&&this.dpCfg.backflip && this.t===10 && !this.hitConsumed) this.dpCfg.rise=true;
         }
-        if(this.y>=GROUND && this.t>6){ this.y=GROUND; this.vy=0; this.state='dpland'; this.t=22; }
+        if(this.y>=GROUND && this.t>6){
+          this.y=GROUND; this.vy=0;
+          // キャノンスパイクがヒットした場合は、もう半歩後ろ側に着地
+          if(this.dpCfg && this.dpCfg.extra==='cannonSpike' && this.hitConsumed) this.x-=this.facing*22;
+          this.state='dpland'; this.t=22;
+        }
         break;
       case 'fb':
         this.t++;
@@ -1210,6 +1228,10 @@ class Fighter{
       }
       case 'rush':{
         this.t++;
+        // サヨ・スパイラルアロー: 最後のしゃがみ着地コマ(t>=20)は相手の方を向いて停止する
+        if(this.rushCfg && this.rushCfg.extra==='spiralArrow' && this.t>=20){
+          this.facing=(opp.x>=this.x)?1:-1; this.vx=0;
+        }
         this.x+=this.vx;
         const dur=(this.rushCfg&&this.rushCfg.dur)||20;
         if(this.t>=dur){ this.state='idle'; this.vx=0; this.rushCfg=null; }
