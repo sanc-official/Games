@@ -188,6 +188,7 @@ const CHARS={
          dp:{name:'キャノンスパイク', dmg:16, vy:-15.8, backflip:true},
          tatsu:{type:'rush', name:'スパイラルアロー', spd:12.5, dmg:13, dur:24, low:true, extra:'spiralArrow'},
          mash:{name:'百裂掌', dmg:4},
+         backdash:{dur:20, spd:5.0, invul:4, cell:19},   // ←← バックダッシュ（サヨ限定）
          sup:{type:'rush', name:'夜霞三連', spd:13, dmg:30, dur:20, low:true} }},
   gouma:{ id:'gouma', name:'ゴウマ', title:'無敗の実験格闘家', img:'gouma', frames:F_GOUMA, scale:1.24, roles:ROLES_GOUMA, voice:'gouma', boss:true,
     sp:{ fb:{type:'proj', name:'虚空弾', spd:8.6, dmg:12, r:22, warm:true},
@@ -405,6 +406,7 @@ function getFrameIdx(f){
     case 'beam':{ const b=R.beam||[R.fb[0],R.hk[1]]; return t<f.beamWind ? b[0] : b[1]; }
     case 'dp':    return R.dp;
     case 'rush':  return R.rush;
+    case 'backdash': return f.chr.sp.backdash.cell;   // サヨ限定 cell19 frame_19_backdash
     case 'jump':  return f.airAtk?(f.airAtk.t<5?R.jkick[0]:R.jkick[1]):R.jump;
     case 'fall':  return t<6?R.fall[0]:R.fall[1];
     case 'down':  return R.down;
@@ -924,6 +926,8 @@ class Fighter{
   invul(){
     if(this.state==='getup') return true;
     if(this.state==='down') return true;
+    // バックダッシュ: 出始め数フレームだけ全身無敵（sp.backdash.invul）
+    if(this.state==='backdash') return this.t<=this.chr.sp.backdash.invul;
     if(this.state==='dp'){
       // サヨ・キャノンスパイク: 出始め1フレームだけ全身無敵。他キャラの昇龍は従来通り(t<8)
       if(this.dpCfg && this.dpCfg.extra==='cannonSpike') return this.t<=1;
@@ -1007,6 +1011,16 @@ class Fighter{
       if(i>=seq.length) return true;
     }
     return false;
+  }
+  // ←← バックダッシュ入力検出: 履歴末尾が 後(4)→ニュートラル(5)→後(4) で、
+  // 1回目の後入力から280ms以内・2回目は今押した直後(40ms以内)のみ発火。
+  // checkSeq は途中に他方向を挟んでも通る緩い判定のため、ダッシュは厳密に直近3エントリで見る。
+  checkBackdash(){
+    const h=this.hist;
+    if(h.length<3) return false;
+    const now=performance.now();
+    const a=h[h.length-1], b=h[h.length-2], c=h[h.length-3];
+    return a.d===4 && b.d===5 && c.d===4 && (now-c.t)<=280 && (now-a.t)<=40;
   }
   startAttack(name){
     this.atkName=name;
@@ -1268,6 +1282,14 @@ class Fighter{
         else if(this.bufP>0||this.bufK>0){ this.bufP=0; this.bufK=0; this.airAtk={t:0}; this.hitConsumed=false; }
         if(this.y>=GROUND){ this.y=GROUND; this.vy=0; this.vx=0; this.airAtk=null; this.airFb=false; this.state='idle'; }
         break;
+      case 'backdash':{
+        // サヨ限定バックダッシュ: 後方へ減速スライド、全体 dur フレームで通常復帰
+        this.t++;
+        const bd=this.chr.sp.backdash;
+        this.x-=this.facing*Math.max(1.4, bd.spd-this.t*0.2)*(this.chr.spd||1);
+        if(this.t>=bd.dur){ this.state='idle'; this.t=0; }
+        break;
+      }
       case 'win': case 'ko_wait':
         break;
       default:{ // idle / walk / crouch
@@ -1286,6 +1308,13 @@ class Fighter{
             else this.startAttack('s_hp');
             break;
           }
+        }
+        // ←← バックダッシュ（sp.backdash 定義キャラ＝サヨ限定。他キャラは未定義で無反応）
+        if(this.chr.sp.backdash && !inp.down && this.grounded() && this.checkBackdash()){
+          this.state='backdash'; this.t=0;
+          this.hist=[]; this.lastDir=5;   // 再発火防止に履歴クリア
+          SFX.jump();
+          break;
         }
         if(inp.up && !inp.down){
           this.state='jump'; this.vy=-15.2;
