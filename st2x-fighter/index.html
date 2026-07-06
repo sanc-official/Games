@@ -182,7 +182,7 @@ const CHARS={
          cmdGrab:{name:'ブレイカークラッチ', dmg:22, range:62},
          supGrab:{name:'スクラップサイクロン', dmg:34, range:66},
          sup:{type:'rush', name:'スクラップサイクロン', spd:9.5, dmg:30, dur:22} }},
-  sayo:{ id:'sayo', name:'サヨ', title:'夜路地の影足', img:'sayo', frames:F_SAYO, scale:1.04, spd:1.2, roles:ROLES_GEN, voice:'sayo',
+  sayo:{ id:'sayo', name:'サヨ', title:'夜路地の影足', img:'sayo', frames:null, scale:1.04, spd:1.2, roles:ROLES_GEN, voice:'sayo',
     extraImg:'sayox', extraFrames:null, extra:EXTRA_SAYO,
     sp:{ fb:{type:'rush', name:'閃影スライド', spd:12, dmg:10, dur:16, low:true},
          dp:{name:'キャノンスパイク', dmg:16, vy:-15.8, backflip:true},
@@ -600,6 +600,7 @@ function loadAssets(){
       //   26/27=空中やられ(吹き飛びで体が横に伸びる), 28=ダウンの胴体。
       // ハイキック(13/14)等は隣ポーズが近く巻き込むため対象外。
       else if(key==='prism') CHARS.prismGuard.frames=sliceSheetByGrid(im,8,4,new Set([28]),new Set([11,12,20,26,27,28]));
+      else if(key==='sayo') CHARS.sayo.frames=sliceSheetByGrid(im,8,4);
       else if(key==='prismx') CHARS.prismGuard.extraFrames=sliceSheetByGrid(im,8,4);
       else if(key==='sayox') CHARS.sayo.extraFrames=sliceSheetByGrid(im,8,2);
       done();
