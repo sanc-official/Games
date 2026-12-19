@@ -145,12 +145,12 @@ const ROLES_BRONT={ idle:[0,1,2], walk:[3,4,5,6,7], crouch:8, gStand:21, gCrouch
   lp:[11,12], clp:17, hk:[13,14], sweep:10, fb:[13,14], dp:19, rush:14,
   jump:19, jkick:[20,20], hit:[24,25], fall:[27,28], down:29, getup:[30,31], win:21 };
 const ROLES_GOUMA={ idle:[0,1], walk:[3,4,5,6], crouch:8, gStand:23, gCrouch:19,
-  lp:[11,12], clp:9, hk:[13,14], sweep:10, fb:[16,17], dp:[20,21], rush:[32,14],
+  lp:[11,12], clp:9, hk:[13,14], sweep:10, fb:[16,17], dp:[20,21], rush:[14,17],
   jump:22, jkick:[22,22], hit:[24,25], fall:[26,27], down:28, getup:[29,30], win:31 };
 // ケンセイ実測33フレーム配列 (F_KENSEI) 準拠: 24=立ガード, 19-20=昇龍2コマ, 21-22=旋風脚2コマ, 23=上段蹴り, 32=勝利
 const ROLES_KENSEI={ idle:[0,1,2], walk:[3,4,5,6,7], crouch:8, gStand:24, gCrouch:9,
   lp:[11,12], clp:9, hk:[11,23], sweep:10, fb:[16,17], dp:[19,20], rush:[21,22],
-  jump:19, jkick:[22,23], hit:[25,26], fall:[27,28], down:29, getup:[30,31], win:32 };
+  jump:21, jkick:[22,23], hit:[25,26], fall:[27,28], down:29, getup:[30,31], win:32 };
 // プリズム実レイアウト: row3=構え(16,17) 細ビーム発射(18) 立ち(19) ボディ(20) ビーム発射(21) ビーム絵のみ(22,23)
 // row4=上段蹴り(24) 膝(25) 浮かされ(26) 落下(27) ダウン(28,29) 起き(30) 勝利(31)
 // 18/21〜23 はキャラ不在 or ビーム合成セルなので使わない（dp/ガード等は追加シートを prismExtra で使用）
@@ -204,6 +204,7 @@ const CHARS={
          tatsu:{type:'rush', name:'螺旋穿ち', spd:10, dmg:13, dur:18, low:true},
          sup:{type:'rush', name:'流星連脚', spd:11, dmg:32, dur:20} }},
   bront:{ id:'bront', name:'ブロント', title:'鉄屑街の怪腕', img:'bront', frames:F_BRONT, scale:1.58, roles:ROLES_BRONT, voice:'bront',
+    extraImg:'brontx', extraFrames:null, extra:EXTRA_STD,
     sp:{ fb:{type:'rush', name:'アイアンショルダー', spd:8.5, dmg:14, dur:20},
          dp:{name:'クレーンキャッチ', dmg:18, vy:-10, airGrab:true},
          cmdGrab:{name:'ブレイカークラッチ', dmg:22, range:62},
@@ -322,14 +323,14 @@ const STAGE_IDS=Object.keys(STAGES);
 
 // ================= ストーリーデータ（story-draft.js 統合） =================
 const OPPONENTS={
-  alleyGuard:   {char:'bront', name:'路地の用心棒',  stage:'neon',   intro:'ここから先は招待客だけだ。拳で通行証を見せな。'},
-  harborHunter: {char:'sayo',  name:'港の賞金稼ぎ',  stage:'harbor', intro:'探し物があるなら、まず私を黙らせてからにしな。'},
-  ryujiRival:   {char:'ryuji', name:'港町の拳',      stage:'harbor', intro:'その目、本気だな。なら遠慮はいらない。'},
-  aoiRival:     {char:'aoi',   name:'奪われたリング',stage:'neon',   intro:'あんたも財団を追ってるの？ なら、まず実力を見せて。'},
-  exTrainer:    {char:'bront', name:'元トレーナー',  stage:'neon',   intro:'勝つだけじゃ何も変わらない。だが負ければ全て終わる。'},
-  silentWitness:{char:'sayo',  name:'沈黙の目撃者',  stage:'neon',   intro:'財団の名前を口にしたね。聞かなかったことにはできない。'},
-  brontEnforcer:{char:'bront', name:'財団の重装回収屋',stage:'neon', intro:'逃げた兵器は回収する。それが俺の契約だ。'},
-  gouma:        {char:'gouma', name:'ゴウマ',        stage:'neon',   intro:'最終戦闘データを取得する。敗北は許可されていない。'},
+  alleyGuard:   {char:'bront', name:'路地の用心棒',  stage:'rainy',    intro:'ここから先は招待客だけだ。拳で通行証を見せな。'},
+  harborHunter: {char:'sayo',  name:'港の賞金稼ぎ',  stage:'harbor',   intro:'探し物があるなら、まず私を黙らせてからにしな。'},
+  ryujiRival:   {char:'ryuji', name:'港町の拳',      stage:'tropical', intro:'その目、本気だな。なら遠慮はいらない。'},
+  aoiRival:     {char:'aoi',   name:'奪われたリング',stage:'subway',   intro:'あんたも財団を追ってるの？ なら、まず実力を見せて。'},
+  exTrainer:    {char:'bront', name:'元トレーナー',  stage:'temple',   intro:'勝つだけじゃ何も変わらない。だが負ければ全て終わる。'},
+  silentWitness:{char:'sayo',  name:'沈黙の目撃者',  stage:'neon',     intro:'財団の名前を口にしたね。聞かなかったことにはできない。'},
+  brontEnforcer:{char:'bront', name:'財団の重装回収屋',stage:'subway', intro:'逃げた兵器は回収する。それが俺の契約だ。'},
+  gouma:        {char:'gouma', name:'ゴウマ',        stage:'helipad',  intro:'最終戦闘データを取得する。敗北は許可されていない。'},
 };
 // 対戦前の掛け合い: [相手ID][プレイヤーキャラID] = { opp:相手セリフ(プレイヤー別に分岐), reply:自キャラの返し }
 // ルート上で当たる組み合わせのみ定義。未定義の組はOPPONENTS.introを相手セリフに使う（返しなし）。
@@ -500,6 +501,10 @@ function stdExtra(f){
       if(f.t>=dur-6) return E.sup[2];
       return ((f.t>>1)%2) ? E.sup[1] : E.sup[2];
     }
+    if(f.rushCfg && f.rushCfg===f.chr.sp.fb && E.fb){
+      const dur=f.rushCfg.dur || 20;
+      return f.t<4 ? E.fb[0] : (f.t>=dur-5 ? E.fb[2] : E.fb[1]);
+    }
     if(E.tatsu){
       const dur=(f.rushCfg && f.rushCfg.dur) || 22;
       if(f.t>=dur-4) return E.tatsu[2];
@@ -631,6 +636,7 @@ function loadAssets(){
     ['ryuji','assets/char-ryuji.png'],
     ['ryujix','assets/char-ryuji-extra.png'],
     ['bront','assets/char-bront.png'],
+    ['brontx','assets/char-bront-extra.png'],
     ['sayo','assets/char-sayo.png'],
     ['sayox','assets/char-sayo-extra.png'],
     ['gouma','assets/char-gouma.png'],
@@ -654,16 +660,22 @@ function loadAssets(){
     im.onload=()=>{
       IMGS[key]=im;
       // ケンセイは実測 F_KENSEI(33体) を直接使うため自動グリッド切り出し不要。
-      if(key==='prism') CHARS.prismGuard.frames=sliceSheetByGrid(im,8,4,new Set([28]),new Set([11,12,20,26,27,28]));
+      // サヨ・プリズムは 1776x888(8x4 / 222px) へ頭身統一改版済みのためクリーン切り出し。
+      if(key==='prism') CHARS.prismGuard.frames=sliceSheetByGrid(im,8,4);
       else if(key==='sayo') CHARS.sayo.frames=sliceSheetByGrid(im,8,4);
-      else if(key==='prismx') CHARS.prismGuard.extraFrames=sliceSheetByGrid(im,8,4);
+      else if(key==='prismx'){
+        const fr=sliceSheetByGrid(im,8,4);
+        for(const i of [13,14,15,21,22,23]) if(fr[i]) fr[i][4]=fr[i][2]/2;
+        CHARS.prismGuard.extraFrames=fr;
+      }
       else if(key==='sayox') CHARS.sayo.extraFrames=sliceSheetByGrid(im,8,2);
-      else if(key==='ryujix' || key==='aoix'){
+      else if(key==='ryujix' || key==='aoix' || key==='brontx'){
         const fr=sliceSheetByGrid(im,8,2);
         // 空中モーション(対空上昇/落下・回転突進の正背面)は足元重心でなく中央X基準にして回転・上昇ブレを防止
         for(const i of [4,5,6,7]) if(fr[i]) fr[i][4]=fr[i][2]/2;
         if(key==='ryujix') CHARS.ryuji.extraFrames=fr;
         else if(key==='aoix') CHARS.aoi.extraFrames=fr;
+        else if(key==='brontx') CHARS.bront.extraFrames=fr;
       }
       done();
     };
@@ -708,15 +720,38 @@ const SND_FILES={
   down:   'assets/sfx/down1.mp3',
   flame:  'assets/sfx/magic-flame1.mp3',
   flame2: 'assets/sfx/magic-flame2.mp3',
+  super_flash:  'assets/sfx/super-flash.mp3',
+  ko_boom:      'assets/sfx/ko-boom.mp3',
+  super_ko_boom:'assets/sfx/super-ko-boom.mp3',
+  counter_hit:  'assets/sfx/counter-hit.mp3',
+  throw_slam:   'assets/sfx/throw-slam.mp3',
 };
 const VOICE_KINDS=['attack1','attack2','attack3','special1','damage1','damage2','death1','win1','start1'];
 for(const c of ['ryuji','aoi','bront','sayo','gouma','kensei','prism'])
   for(const k of VOICE_KINDS) SND_FILES['v_'+c+'_'+k]='assets/voice/'+c+'-'+k+'.mp3';
+// 技名シャウト・投げ・超必の個別ボイス（存在するファイルのみ厳密登録し404ゼロを維持）
+const VOICE_MOVE_MAP={
+  ryuji: ['fb','dp','tatsu','sup','throw'],
+  aoi:   ['fb','dp','tatsu','sup','throw'],
+  bront: ['fb','dp','grab','sup','throw'],
+  sayo:  ['fb','dp','tatsu','sup','throw'],
+  kensei:['fb','dp','tatsu','sup','throw'],
+  prism: ['fb','dp','tatsu','optic','sup','throw'],
+  gouma: ['fb','dp','tatsu','sup','throw'],
+};
+for(const [c,kinds] of Object.entries(VOICE_MOVE_MAP))
+  for(const k of kinds) SND_FILES['v_'+c+'_'+k]='assets/voice/'+c+'-'+k+'.mp3';
+// ストZERO3風ハイテンションDJアナウンサー
+for(const k of ['round1','round2','final','fight','ko','timeover','youwin','superko','first','counter'])
+  SND_FILES['ann_'+k]='assets/voice/ann-'+k+'.mp3';
 // プリズムガード専用の追加ボイス（ガード成功時）。他キャラには無いので prism のみロード（不要な404を避ける）。
 SND_FILES['v_prism_guard1']='assets/voice/prism-guard1.mp3';
 SND_FILES['v_prism_guard2']='assets/voice/prism-guard2.mp3';
 // 勝利ボイスのバリエーション（win1固定のキャラは記載不要）。ロードとランダム再生の両方がこの表を参照。
-const WIN_POOL={ prism:['win1','win2','win3','win4'], aoi:['win1','win2'], sayo:['win1','win2'] };
+const WIN_POOL={
+  ryuji:['win1','win2'], aoi:['win1','win2'], bront:['win1','win2'],
+  sayo:['win1','win2'], kensei:['win1','win2'], prism:['win1','win2','win3','win4']
+};
 for(const [c,pool] of Object.entries(WIN_POOL))
   for(const k of pool.slice(1)) SND_FILES['v_'+c+'_'+k]='assets/voice/'+c+'-'+k+'.mp3';
 
@@ -735,15 +770,23 @@ function decodeSnd(k){
 function decodeAllSnd(){
   for(const k in SND.raw) if(!SND.buf[k]) decodeSnd(k);
 }
-function playSnd(k,vol){
+function playSnd(k,vol,chan){
   if(!AC||!SND.buf[k]) return false;
+  if(chan && chan._vSrc){ try{chan._vSrc.stop();}catch(e){} chan._vSrc=null; }
   const s=AC.createBufferSource(); s.buffer=SND.buf[k];
   const g=AC.createGain(); g.gain.value=vol==null?0.8:vol;
   s.connect(g); g.connect(AC.destination);
+  if(chan){ chan._vSrc=s; s.onended=()=>{ if(chan._vSrc===s) chan._vSrc=null; }; }
   s.start();
   return true;
 }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+const ANN_CHAN={};
+function annVoice(kind,vol){
+  const ok=playSnd('ann_'+kind, vol==null?0.95:vol, ANN_CHAN);
+  if(ok) duckBgm(kind==='superko'||kind==='round1'||kind==='round2'||kind==='final' ? 85 : 48);
+  return ok;
+}
 
 function voice(f,kind,vol,opts){
   const vc=f.chr.voice; if(!vc) return;
@@ -753,7 +796,16 @@ function voice(f,kind,vol,opts){
   f._vcd = game.frame + (opts.cd!=null ? opts.cd : 16);
   let key='v_'+vc+'_'+kind;
   if(kind==='win1' && WIN_POOL[vc]) key='v_'+vc+'_'+pick(WIN_POOL[vc]);
-  playSnd(key, vol==null?0.8:vol);
+  if(playSnd(key, vol==null?0.85:vol, opts.force ? f : null) && (kind==='sup'||kind==='win1'||kind==='start1')){
+    duckBgm(kind==='sup' ? 75 : 65);
+  }
+}
+// 技名シャウト用: 専用ボイス（fb/dp/tatsu/sup/throw等）があれば優先再生、無ければ special1 へフォールバック
+function moveVoice(f,kind,vol){
+  const vc=f.chr.voice; if(!vc) return;
+  const k='v_'+vc+'_'+kind;
+  const useKind = (SND.buf[k] || SND_FILES[k]) ? kind : 'special1';
+  voice(f, useKind, vol==null?0.94:vol, {force:true, cd:22});
 }
 
 // 通常攻撃でボイスを鳴らす確率（キャラの性格で喋りすぎを調整）
@@ -784,24 +836,28 @@ const SFX={
   // 命中音は用途定義通りに出し分け: パンチ=punch-*, キック=kick-*, 弱/中/強で別ファイル
   // （kick-light素材は無いので弱キックは k_mid で代用。btn/str未指定の特殊技・飛び道具はパンチ系で代表）
   hit:   (btn,str)=>{ const k = btn==='k' ? 'k_mid' : (str==='l'?'p_light':'p_mid');
-                      if(!playSnd(k,0.85)){beep(220,55,0.12,'square',0.14); beep(900,200,0.06,'sawtooth',0.06);} },
+                      if(!playSnd(k,0.92)){beep(220,55,0.12,'square',0.14); beep(900,200,0.06,'sawtooth',0.06);} },
   heavy: (btn)=>{ const k = btn==='k' ? 'k_heavy' : 'p_heavy';
-                  if(!playSnd(k,0.95)){beep(180,40,0.2,'square',0.18); beep(1200,150,0.1,'sawtooth',0.08);} },
-  block: ()=>{ if(!playSnd('guard',0.7)) beep(140,90,0.08,'square',0.10); },
-  fb:    ()=>{ if(!playSnd('flame',0.8)) beep(220,720,0.22,'sine',0.12); },
-  super: ()=>{ if(!playSnd('flame2',0.95)){beep(160,900,0.4,'sawtooth',0.14); beep(80,400,0.4,'sine',0.1);} },
-  superFlash: ()=>{ beep(420,1680,0.28,'sine',0.13); beep(210,840,0.32,'triangle',0.11); beep(880,1760,0.16,'square',0.05); },
-  dp:    ()=>{ if(!playSnd('k_swing',0.85)) beep(330,990,0.18,'square',0.1); },
-  swing: ()=>{ playSnd(pick(['swing','k_swing']),0.45); },
-  jump:  ()=>{ if(!playSnd('jump',0.5)) beep(300,520,0.08,'sine',0.07); },
-  ko:    ()=>{ if(!playSnd('down',0.95)) beep(440,60,0.8,'sawtooth',0.16); },
-  thud:  ()=>{ if(!playSnd('down',0.7)) beep(90,40,0.15,'square',0.12); },
+                  if(!playSnd(k,1.0)){beep(180,40,0.2,'square',0.18); beep(1200,150,0.1,'sawtooth',0.08);} },
+  counter: ()=>{ playSnd('counter_hit', 0.96); },
+  throwSlam: ()=>{ if(!playSnd('throw_slam', 1.0)) playSnd('p_heavy', 0.95); },
+  block: ()=>{ if(!playSnd('guard',0.85)) beep(140,90,0.08,'square',0.10); },
+  fb:    ()=>{ if(!playSnd('flame',0.90)) beep(220,720,0.22,'sine',0.12); },
+  super: ()=>{ if(!playSnd('flame2',1.0)){beep(160,900,0.4,'sawtooth',0.14); beep(80,400,0.4,'sine',0.1);} },
+  superFlash: ()=>{ if(!playSnd('super_flash',1.0)){ beep(420,1680,0.28,'sine',0.13); beep(210,840,0.32,'triangle',0.11); } },
+  dp:    ()=>{ if(!playSnd('k_swing',0.90)) beep(330,990,0.18,'square',0.1); },
+  swing: ()=>{ playSnd(pick(['swing','k_swing']),0.55); },
+  jump:  ()=>{ if(!playSnd('jump',0.6)) beep(300,520,0.08,'sine',0.07); },
+  ko:    (sup)=>{ const k = sup ? 'super_ko_boom' : 'ko_boom';
+                  if(!playSnd(k,1.0) && !playSnd('down',0.95)) beep(440,60,0.8,'sawtooth',0.16); },
+  thud:  ()=>{ if(!playSnd('down',0.82)) beep(90,40,0.15,'square',0.12); },
   round: ()=>beep(523,659,0.15,'square',0.09),
   sel:   ()=>beep(660,660,0.05,'square',0.08),
 };
 
 // ================= BGM（ステージ別ループ / MusMus素材） =================
-const BGM={el:null, muted:false, track:null};
+const BGM={el:null, muted:false, track:null, duckT:0, vol:0.45};
+function duckBgm(frames){ BGM.duckT=Math.max(BGM.duckT, frames||48); }
 const BGM_TRACKS={
   harbor:'assets/bgm/harbor.mp3',  // Fateful Encounter
   neon:  'assets/bgm/neon.mp3',    // Lightning Brain
@@ -1098,9 +1154,9 @@ class Fighter{
   doThrow(opp,dmg,vName,sup){
     const dir=(opp.x>=this.x)?1:-1;
     game.lastHitSuper=!!sup;
-    game.hitstop=9; game.shake=8;
-    SFX.heavy();
-    if(vName==='special1') voice(this,'special1',0.9,{force:true,cd:22}); else attackVoice(this,{throw:true});
+    game.hitstop=9; game.shake=10;
+    SFX.throwSlam();
+    moveVoice(this, vName || (sup ? 'sup' : 'throw'), sup ? 0.98 : 0.92);
     spark(opp.x,opp.y-60,'#ffd24a',12);
     opp.hp=Math.max(0,opp.hp-dmg);
     opp.flashT=4; opp.airAtk=null;
@@ -1123,7 +1179,7 @@ class Fighter{
     const sup=(cfg===this.chr.sp.supGrab);
     if(Math.abs(opp.x-this.x)<=cfg.range && this.throwable(opp)){
       if(sup){ this.meter=0; triggerSuperFreeze(this, cfg.name); }
-      this.doThrow(opp,cfg.dmg,'special1',sup);
+      this.doThrow(opp,cfg.dmg, sup ? 'sup' : 'grab', sup);
     }else{
       this.startAttack('s_hp'); // 空振り
     }
@@ -1142,7 +1198,7 @@ class Fighter{
     }else{
       this.state='rush'; this.t=0; this.hitConsumed=false;
       this.rushCfg=cfg; this.vx=this.facing*cfg.spd;
-      SFX.dp(); attackVoice(this,{special:true});
+      SFX.dp(); moveVoice(this,'tatsu',0.94);
     }
     return true;
   }
@@ -1150,7 +1206,7 @@ class Fighter{
   specialBeam(alt){
     const cfg= alt ? this.chr.sp.supAlt : this.chr.sp.sup;
     if(!cfg || this.meter<100) return false;
-    this.meter=0; triggerSuperFreeze(this, cfg.name); voice(this,'special1',0.95,{force:true,cd:26});
+    this.meter=0; triggerSuperFreeze(this, cfg.name); moveVoice(this,'sup',0.98);
     this.state='beam'; this.t=0; this.hitConsumed=true;
     this.beamCfg={dmg:cfg.dmg, name:cfg.name, fast:!!cfg.fast};
     this.beamWind = cfg.fast?6:14; this.beamActive=18; this.beamRec=16;
@@ -1161,7 +1217,7 @@ class Fighter{
     const c=this.chr.sp.opticSweep; if(!c) return false;
     if(projectiles.some(pr=>pr.owner===this&&!pr.dead&&pr.low)) return true;
     this.state='fb'; this.t=0; this.fbSpawned=false; this.fbSuper=false; this.fbOptic=true;
-    SFX.fb(); attackVoice(this,{special:true});
+    SFX.fb(); moveVoice(this,'optic',0.92);
     return true;
   }
   specialFB(sup){
@@ -1169,9 +1225,9 @@ class Fighter{
     if(sup && this.meter<100) return;
     if(sup && cfg.type==='beam'){ this.specialBeam(false); return; }  // ビーム超必へ委譲
     if(cfg.type==='proj' && projectiles.some(pr=>pr.owner===this&&!pr.dead)) return;
-    if(sup){ this.meter=0; triggerSuperFreeze(this, cfg.name); voice(this,'special1',0.95,{force:true,cd:26}); }
-    else if(cfg.type==='proj'){ SFX.fb(); attackVoice(this,{special:true}); }
-    else { SFX.dp(); attackVoice(this,{special:true}); }
+    if(sup){ this.meter=0; triggerSuperFreeze(this, cfg.name); moveVoice(this,'sup',0.98); }
+    else if(cfg.type==='proj'){ SFX.fb(); moveVoice(this,'fb',0.92); }
+    else { SFX.dp(); moveVoice(this,'fb',0.92); }
     if(cfg.type==='proj'){
       this.state='fb'; this.t=0; this.fbSpawned=false; this.fbSuper=!!sup;
     }else{
@@ -1185,13 +1241,12 @@ class Fighter{
       // ブロント: クレーンキャッチ（対空投げ）
       const opp=(this===p1)?p2:p1;
       if((opp.state==='jump'||opp.state==='fall'||opp.y<GROUND-10) && Math.abs(opp.x-this.x)<84){
-        voice(this,'special1',0.9,{force:true,cd:22});
-        this.doThrow(opp,d.dmg,'special1');
+        this.doThrow(opp,d.dmg,'dp');
         return;
       }
     }
     this.state='dp'; this.t=0; this.vy=d.vy; this.dpCfg=d.backflip?{backflip:true,extra:'cannonSpike'}:null; this.hitConsumed=false; SFX.dp();
-    voice(this,'special1',0.9,{force:true,cd:22});
+    moveVoice(this,'dp',0.94);
   }
   takeHit(dmg,dir,kd){
     this.hp=Math.max(0,this.hp-dmg);
@@ -1382,7 +1437,7 @@ class Fighter{
           if(inp.cmd==='wgrab'){
             // ゴウマ: 零式捕獲（ワープ後の投げ派生）
             const wg=this.chr.sp.warpGrab;
-            if(wg && Math.abs(opp.x-this.x)<=wg.range && this.throwable(opp)) this.doThrow(opp,wg.dmg,'special1');
+            if(wg && Math.abs(opp.x-this.x)<=wg.range && this.throwable(opp)) this.doThrow(opp,wg.dmg,'throw');
             else this.startAttack('s_hp');
             break;
           }
@@ -1480,8 +1535,8 @@ class Fighter{
     let ox=cx*sc, oy=footY*sc;
     // サヨ・スパイラルアロー: 回転中(起動/着地コマ以外)は低空を飛ぶよう少し浮かせる
     if(f.chr.id==='sayo' && f.state==='rush' && f.rushCfg && f.rushCfg.extra==='spiralArrow' && f.t>=4 && f.t<20) oy+=14;
-    // EXTRA_STD 回転突進技（旋風脚・螺旋穿ち等）: 回転中のみ浮かせる（超必地上ラッシュは浮かせない）
-    if(f.chr.extra===EXTRA_STD && f.state==='rush' && (!f.rushCfg || f.rushCfg!==f.chr.sp.sup) && f.t<((f.rushCfg&&f.rushCfg.dur)||22)-4){
+    // EXTRA_STD 回転突進技（旋風脚・螺旋穿ち等）: 回転中のみ浮かせる（超必・地上突進系は浮かせない）
+    if(f.chr.extra===EXTRA_STD && f.state==='rush' && (!f.rushCfg || (f.rushCfg!==f.chr.sp.sup && f.rushCfg!==f.chr.sp.fb)) && f.t<((f.rushCfg&&f.rushCfg.dur)||22)-4){
       oy += (f.rushCfg && f.rushCfg.low) ? 14 : 22;
     }
 
@@ -1634,8 +1689,13 @@ function startMatch(mode){
 }
 
 function startVsMatch(stageId){
-  // stageId 指定があればそのステージ、なければ全ステージからランダム
-  game.stage = stageId || STAGE_IDS[Math.floor(Math.random()*STAGE_IDS.length)];
+  // stageId 指定があればそのステージ、なければ直前と違うステージを優先してランダム抽選
+  if(stageId){
+    game.stage = stageId;
+  }else{
+    const pool = STAGE_IDS.filter(s=>s!==game.stage);
+    game.stage = pool[Math.floor(Math.random()*pool.length)] || STAGE_IDS[0];
+  }
   p1=new Fighter(0,CHARS[ROSTER[game.sel[0]]]);
   p2=new Fighter(1,CHARS[ROSTER[game.sel[1]]]);
   startMatch(game.mode);
@@ -1652,25 +1712,34 @@ function storyStart(cid){
   const st=STORIES[cid];
   game.storyChar=cid;
   game.storyFight=0;
+  const usedStages=new Set();
+  const introStage = {ryuji:'harbor',aoi:'neon',bront:'rainy',sayo:'rainy',kenseiNova:'temple',prismGuard:'subway'}[cid] || 'harbor';
   const nodes=[
-    {type:'text', bg:'harbor', lines:['【 '+st.title+' 】','',...wrapText(st.intro,24)]},
+    {type:'text', bg:introStage, lines:['【 '+st.title+' 】','',...wrapText(st.intro,24)]},
   ];
   for(let i=0;i<st.route.length;i++){
     const oid=st.route[i], o=OPPONENTS[oid];
+    // 全5戦で必ず毎回違うステージになるよう重複回避
+    let stg = o.stage;
+    if(usedStages.has(stg)){
+      stg = STAGE_IDS.find(s=>!usedStages.has(s) && s!=='helipad') || stg;
+    }
+    usedStages.add(stg);
     // 相手セリフはプレイヤー別に分岐、さらに自キャラの返しを下に表示（掛け合い）。未定義はintroで代替。
     const d=(VS_DIALOG[oid] && VS_DIALOG[oid][cid]) || {opp:o.intro, reply:''};
     const lines=['VS  '+o.name,'',...wrapText('「'+d.opp+'」',22)];
     if(d.reply) lines.push('',...wrapText(CHARS[cid].name+'「'+d.reply+'」',22));
-    nodes.push({type:'text', bg:o.stage, stageNo:i+1, stageTotal:st.route.length,
+    nodes.push({type:'text', bg:stg, stageNo:i+1, stageTotal:st.route.length,
       oppChar:o.char, oppName:o.name, oppLines:wrapText('「'+d.opp+'」',26),
       replyLines:d.reply ? wrapText('「'+d.reply+'」',26) : [], lines});
-    nodes.push({type:'fight', opp:o.char, oppName:o.name, stage:o.stage});
+    nodes.push({type:'fight', opp:o.char, oppName:o.name, stage:stg});
   }
-  nodes.push({type:'text', bg:'neon', ending:true, lines:[...wrapText(st.ending,24),'','── '+CHARS[cid].name+'  STORY CLEAR ──']});
-  // STORY CLEAR の後に続くエピローグ紙芝居（複数パネル）。背景はharborに切り替え、1枚ずつENTERで進む。
+  const endStage = {ryuji:'tropical',aoi:'harbor',bront:'harbor',sayo:'neon',kenseiNova:'temple',prismGuard:'tropical'}[cid] || 'tropical';
+  nodes.push({type:'text', bg:'helipad', ending:true, lines:[...wrapText(st.ending,24),'','── '+CHARS[cid].name+'  STORY CLEAR ──']});
+  // STORY CLEAR の後に続くエピローグ紙芝居（複数パネル）。
   const epi=st.epilogue||[];
   for(let i=0;i<epi.length;i++)
-    nodes.push({type:'text', epilogue:true, epiIdx:i+1, epiTotal:epi.length, bg:'harbor', lines:wrapText(epi[i],22)});
+    nodes.push({type:'text', epilogue:true, epiIdx:i+1, epiTotal:epi.length, bg:endStage, lines:wrapText(epi[i],22)});
   game.storyNodes=nodes;
   game.storyIdx=0;
   enterStoryNode();
@@ -1698,7 +1767,7 @@ function startRound(n){
   game.lastHitSuper=false; game.superFxT=0;
   game.superFreeze=0; game.superActor=null; game.superName='';
   game.firstHitDone=false; game.callouts=[]; game.afterimages=[];
-  game.state='intro'; game.stateTimer=130;
+  game.state='intro'; game.stateTimer=165;
   SFX.round();
 }
 
@@ -1728,8 +1797,8 @@ function resolveAttack(att,def){
   }else{
     const wasCounter = (def.state==='atk' || def.state==='fb');
     def.takeHit(info.dmg,dir,info.kd);
-    if(!game.firstHitDone){ game.firstHitDone=true; pushCallout(att.idx,'FIRST ATTACK!','#ffd24a'); }
-    else if(wasCounter){ pushCallout(att.idx,'COUNTER!','#ff6a3a'); }
+    if(!game.firstHitDone){ game.firstHitDone=true; pushCallout(att.idx,'FIRST ATTACK!','#ffd24a'); annVoice('first',0.86); }
+    else if(wasCounter){ pushCallout(att.idx,'COUNTER!','#ff6a3a'); annVoice('counter',0.80); SFX.counter(); game.shake=Math.max(game.shake,10); game.hitstop=Math.max(game.hitstop,10); }
     att.meter=Math.min(100,att.meter+12);
     game.score[att.idx]+=info.dmg*105;
     spark(px,py,info.heavy?'#ffd24a':'#ff8844',info.heavy?12:8);
@@ -1786,9 +1855,10 @@ function checkKO(){
     game.winner = p1.hp<=0 ? (p2.hp<=0?-1:1) : 0;
     game.koText='K.O.';
     game.state='ko'; game.stateTimer=170;
-    game.shake=14;
+    game.shake=game.lastHitSuper ? 22 : 16;
     if(game.lastHitSuper) game.superFxT=SUPERFX_DUR;   // スーパーコンボKOのみ背景演出
-    SFX.ko();
+    SFX.ko(game.lastHitSuper);
+    annVoice(game.lastHitSuper ? 'superko' : 'ko', 1.0);
   }
 }
 
@@ -1809,6 +1879,13 @@ function pushApart(){
 // ================= 進行 =================
 function step(){
   game.frame++;
+  // ボイス再生時のBGMスマート・ダッキング（声だけがBGMを突き抜けて明瞭に聴こえる）
+  if(BGM.el){
+    const target = BGM.muted ? 0 : (BGM.duckT>0 ? 0.22 : 0.45);
+    if(BGM.duckT>0) BGM.duckT--;
+    BGM.vol += (target - BGM.vol) * 0.18;
+    BGM.el.volume = Math.max(0, Math.min(1, BGM.vol));
+  }
   for(const c of game.callouts) c.t++;
   game.callouts=game.callouts.filter(c=>c.t<c.dur);
   for(const a of game.afterimages) a.t++;
@@ -1889,8 +1966,11 @@ function step(){
     case 'intro':{
       p1.update(EMPTY_INP,p2); p2.update(EMPTY_INP,p1);
       game.stateTimer--;
-      if(game.stateTimer===110 && game.round===1) voice(p1,'start1',0.85,{force:true});
-      if(game.stateTimer===45) SFX.round();
+      if(game.stateTimer===158){
+        const rk = game.round===1 ? 'round1' : game.round===2 ? 'round2' : 'final';
+        annVoice(rk, 0.96);
+      }
+      if(game.stateTimer===38){ SFX.round(); annVoice('fight', 1.0); }
       if(game.stateTimer<=0) game.state='fight';
       break;
     }
@@ -1908,6 +1988,7 @@ function step(){
         game.koText='TIME OVER';
         game.state='ko'; game.stateTimer=170;
         SFX.ko();
+        annVoice('timeover', 1.0);
       }
       break;
     }
@@ -1924,6 +2005,7 @@ function step(){
         if(game.winner>=0) game.wins[game.winner]++;
         if(game.winner>=0 && game.wins[game.winner]>=2){
           game.state='matchend'; game.stateTimer=0;
+          annVoice('youwin', 0.95);
         }else{
           startRound(game.round+1);
         }
@@ -2056,12 +2138,149 @@ function drawSoldier(x,y,type,hair,seed){
   }
   ctx.restore();
 }
+function drawStageFX(st, t, parX){
+  ctx.save();
+  if(st==='rainy'){
+    // 大雨（奥行き2レイヤー）＋地面の水たまり波紋＋時々の遠雷
+    ctx.strokeStyle='rgba(175,215,255,0.34)'; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    for(let i=0;i<56;i++){
+      const rx=((i*137 + t*13 + parX*0.5)%(W+120))-60;
+      const ry=((i*89 + t*22)%GROUND);
+      ctx.moveTo(rx, ry); ctx.lineTo(rx-7, ry+22);
+    }
+    ctx.stroke();
+    ctx.strokeStyle='rgba(210,235,255,0.48)'; ctx.lineWidth=1.6;
+    ctx.beginPath();
+    for(let i=0;i<24;i++){
+      const rx=((i*193 + t*18 + parX)%(W+140))-70;
+      const ry=((i*113 + t*31)%GROUND);
+      ctx.moveTo(rx, ry); ctx.lineTo(rx-10, ry+30);
+    }
+    ctx.stroke();
+    // 地面リップル
+    for(let i=0;i<10;i++){
+      const ph=(t*0.07 + i*0.37)%1;
+      const x=((i*97 + 43)%W);
+      const y=GROUND + 6 + (i%4)*11;
+      ctx.strokeStyle=`rgba(150,210,255,${(1-ph)*0.45})`;
+      ctx.beginPath(); ctx.ellipse(x, y, 4+ph*18, 1.5+ph*4.5, 0, 0, Math.PI*2); ctx.stroke();
+    }
+    if(t%310<4){
+      ctx.fillStyle=`rgba(210,230,255,${(4-(t%310))*0.06})`;
+      ctx.fillRect(0,0,W,GROUND);
+    }
+  }else if(st==='temple'){
+    // 舞い散る桜の花びら＋神秘的な斜めゴッドレイ
+    const g=ctx.createLinearGradient(140,0,460,GROUND);
+    g.addColorStop(0,'rgba(255,230,180,0.14)'); g.addColorStop(1,'rgba(255,230,180,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.moveTo(160,0); ctx.lineTo(310,0); ctx.lineTo(540,GROUND); ctx.lineTo(340,GROUND); ctx.closePath(); ctx.fill();
+    for(let i=0;i<26;i++){
+      const x=((i*83 - t*(1.1+(i%3)*0.4) + Math.sin(t*0.04+i)*18 + W*10)%W);
+      const y=((i*61 + t*(0.9+(i%4)*0.3))%GROUND);
+      const rot=t*0.05 + i;
+      ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+      ctx.fillStyle=(i%3===0)?'rgba(255,180,200,0.82)':'rgba(255,215,228,0.75)';
+      ctx.beginPath(); ctx.ellipse(0,0,5,2.4,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }else if(st==='subway'){
+    // 奥のホームを時々高速通過する地下鉄ライト帯＋蛍光灯フリッカー
+    const cyc=t%280;
+    if(cyc<58){
+      const tx=-380 + (cyc/58)*(W+760);
+      ctx.fillStyle='rgba(255,245,205,0.22)';
+      ctx.fillRect(tx, 195, 340, 62);
+      ctx.fillStyle='rgba(255,250,220,0.55)';
+      for(let w=0;w<6;w++) ctx.fillRect(tx+18+w*52, 206, 34, 24);
+      ctx.fillStyle='rgba(255,240,180,0.14)';
+      ctx.fillRect(tx-40, GROUND-12, 420, 40);
+    }
+    if((t%137)<3){
+      ctx.fillStyle='rgba(220,245,255,0.10)';
+      ctx.fillRect(0,0,W,H);
+    }
+  }else if(st==='helipad'){
+    // 夜空をスイープするサーチライト2本＋赤警告灯＋強風ストリーク
+    for(const [bx,spd,ph] of [[180,0.022,0],[W-180,-0.019,1.8]]){
+      const ang=-Math.PI/2 + Math.sin(t*spd+ph)*0.55;
+      ctx.save(); ctx.translate(bx, GROUND-40); ctx.rotate(ang);
+      const lg=ctx.createLinearGradient(0,0,420,0);
+      lg.addColorStop(0,'rgba(170,225,255,0.22)'); lg.addColorStop(1,'rgba(170,225,255,0)');
+      ctx.fillStyle=lg;
+      ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(440,-68); ctx.lineTo(440,68); ctx.lineTo(0,8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    // 警告灯パルス
+    const blink=0.35+0.65*Math.pow(Math.sin(t*0.09)*0.5+0.5, 2);
+    for(const lx of [62, W-62]){
+      const rg=ctx.createRadialGradient(lx,GROUND-24,2,lx,GROUND-24,28);
+      rg.addColorStop(0,`rgba(255,60,40,${blink*0.75})`); rg.addColorStop(1,'rgba(255,40,20,0)');
+      ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(lx,GROUND-24,28,0,Math.PI*2); ctx.fill();
+    }
+    // 強風ストリーク
+    ctx.strokeStyle='rgba(200,230,255,0.16)'; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    for(let i=0;i<14;i++){
+      const wx=((i*131 - t*16 + W*20)%(W+200))-100;
+      const wy=60 + (i*27)%340;
+      ctx.moveTo(wx,wy); ctx.lineTo(wx+56,wy+4);
+    }
+    ctx.stroke();
+  }else if(st==='neon'){
+    // ネオン看板のカラーパルス＆街の光塵
+    const p1=0.06+0.07*Math.sin(t*0.09), p2=0.06+0.07*Math.cos(t*0.07+1.2);
+    const ng1=ctx.createRadialGradient(170,150,10,170,150,210);
+    ng1.addColorStop(0,`rgba(255,40,180,${p1*2.2})`); ng1.addColorStop(1,'rgba(255,40,180,0)');
+    ctx.fillStyle=ng1; ctx.fillRect(0,0,W,H);
+    const ng2=ctx.createRadialGradient(W-170,160,10,W-170,160,220);
+    ng2.addColorStop(0,`rgba(40,220,255,${p2*2.2})`); ng2.addColorStop(1,'rgba(40,220,255,0)');
+    ctx.fillStyle=ng2; ctx.fillRect(0,0,W,H);
+    for(let i=0;i<18;i++){
+      const x=(i*73 + t*0.45)%W, y=GROUND - ((i*49 + t*0.9)%360);
+      ctx.fillStyle=(i%2)?'rgba(255,90,210,0.45)':'rgba(90,230,255,0.45)';
+      ctx.fillRect(x,y,2.5,2.5);
+    }
+  }else if(st==='tropical'){
+    // 南国海面のきらめき＋ヤシの木漏れ日粒子
+    for(let i=0;i<22;i++){
+      const x=((i*67 + Math.sin(t*0.03+i)*12)%W);
+      const y=260 + (i*11)%95;
+      const a=0.25 + 0.55*Math.pow(Math.sin(t*0.11+i*1.7)*0.5+0.5, 3);
+      ctx.fillStyle=`rgba(255,250,210,${a})`;
+      ctx.fillRect(x,y,12+(i%3)*6,2);
+    }
+    const sun=ctx.createRadialGradient(W*0.78,60,10,W*0.78,60,260);
+    sun.addColorStop(0,'rgba(255,245,190,0.16)'); sun.addColorStop(1,'rgba(255,245,190,0)');
+    ctx.fillStyle=sun; ctx.fillRect(0,0,W,H);
+  }else if(st==='harbor'){
+    // 港湾の海面夕陽反射＋飛ぶカモメシルエット
+    for(let i=0;i<18;i++){
+      const x=((i*79 + Math.sin(t*0.025+i)*10)%W);
+      const y=275 + (i*9)%75;
+      const a=0.18 + 0.42*Math.pow(Math.sin(t*0.09+i*2.1)*0.5+0.5, 2);
+      ctx.fillStyle=`rgba(255,195,120,${a})`;
+      ctx.fillRect(x,y,14+(i%3)*5,2);
+    }
+    ctx.strokeStyle='rgba(40,28,38,0.55)'; ctx.lineWidth=1.8;
+    for(let i=0;i<3;i++){
+      const bx=((t*(0.8+i*0.25) + i*290)%(W+120))-60;
+      const by=88 + i*26 + Math.sin(t*0.06+i*2)*6;
+      const fl=Math.sin(t*0.16+i*2.3)*5;
+      ctx.beginPath(); ctx.moveTo(bx-10,by-fl); ctx.quadraticCurveTo(bx-4,by-4,bx,by); ctx.quadraticCurveTo(bx+4,by-4,bx+10,by-fl); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 function drawBG(){
   const bgImg=IMGS[game.stage];
   if(bgImg){
-    // stage image: 1672×941, scale to fit width 896
-    // ground in image ~87% → y=819 → scaled y=819*(504/941)=439 ≈ GROUND ✓
-    ctx.drawImage(bgImg, 0, 0, W, H);
+    // ファイター中央位置に応じた軽いカメラ・パララックス（±16px）で立体感と臨場感を演出
+    const mid = (p1 && p2 && (game.state==='fight'||game.state==='intro'||game.state==='ko')) ? ((p1.x+p2.x)*0.5 - W*0.5) : 0;
+    const parX = Math.max(-16, Math.min(16, -mid * 0.06));
+    ctx.drawImage(bgImg, parX-18, -4, W+36, H+8);
+    drawStageFX(game.stage, game.frame, parX);
     // 地面ラインの強調
     ctx.fillStyle='rgba(0,0,0,.18)';
     ctx.fillRect(0, GROUND+4, W, H-GROUND-4);
@@ -2231,7 +2450,7 @@ function drawTitle(){
   pxText('飛び道具:↓↘→P  対空:→↓↘P  突進/移動:↓↙←K  投げ:接近して前＋P',W/2,452,13,'#ffd24a');
   pxText('超必: ゲージMAXで ↓↘→K   ブロント: ←↙↓↘→P コマ投げ   M: BGM',W/2,470,13,'#ffd24a');
   pxText('プリズムガード: ↓↘→P ビーム / ↓↙←K 足元ビーム / ↓↘→↓↘→P 巨大ビーム超必',W/2,488,12,'#7fd4ff');
-  pxText('BGM: MusMus / SE: 効果音ラボ / VOICE: フリーボイス素材屋すぱらんど',W/2,501,10,'#776655');
+  pxText('BGM/SFX: SF4風オリジナルDSP音源 / VOICE: ZERO3風合成＋フリーボイス素材',W/2,501,10,'#776655');
 }
 
 function drawCharPreview(key,cx,baseY,scale,filt,flipX,useWin){
@@ -2576,7 +2795,7 @@ function render(){
   }
   // 状態テキスト
   if(game.state==='intro'){
-    if(game.stateTimer>45) pxText('ROUND '+game.round,W/2,H/2-30,52,'#ffd24a');
+    if(game.stateTimer>38) pxText(game.round>=3?'FINAL ROUND':'ROUND '+game.round,W/2,H/2-30,52,'#ffd24a');
     else pxText('FIGHT!',W/2,H/2-30,64,'#ff5a2a');
   }
   if(game.state==='ko' && game.stateTimer>60){
