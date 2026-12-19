@@ -112,15 +112,28 @@ const F_GOUMA=[
  [942,20,115,193,57,192],[1153,20,108,192,54,191],[1356,20,117,192,98,191],[1549,20,140,191,71,190],
  [69,290,113,133,56,132],[270,289,114,131,57,130],[482,312,191,108,91,107],[698,255,186,173,76,172],
  [911,256,198,187,92,186],[1124,256,164,187,95,186],[1324,255,208,174,107,173],[1583,271,164,61,82,60],
- [51,465,128,183,64,182],[252,466,185,181,92,180],[490,493,145,60,72,59],[717,462,97,195,85,194],
- [887,443,221,214,110,213],[1108,443,182,196,91,195],[1358,471,194,176,97,175],[1523,472,119,193,74,192],
+ [51,465,128,183,62,182],[252,466,185,181,62,180],[497,493,138,60,105,59],[717,504,97,144,47,143],
+ [861,438,85,219,42,218],[951,450,82,207,41,206],[1192,437,98,162,49,161],[1358,471,110,176,54,175],
  [46,683,175,179,87,178],[221,706,219,151,109,150],[452,690,188,167,106,166],[665,688,222,163,111,162],
  [876,802,224,56,117,55],[1174,746,137,112,68,111],[1361,733,138,132,95,131],[1545,665,118,200,62,199],
+ [1051,515,139,124,69,123],[1523,472,119,175,58,174],
+];
+// ケンセイ・ノヴァ（1536x1024 / 4段目に9体詰まっているため実測33フレーム配列で切れ・分裂を解消）
+const F_KENSEI=[
+ [43,19,141,199,63,198],[241,20,133,198,59,197],[429,22,131,194,64,193],[635,21,123,195,57,194],
+ [827,19,130,199,67,198],[1001,20,135,197,66,196],[1181,20,136,197,67,196],[1370,20,136,197,65,196],
+ [48,298,112,135,48,134],[236,300,112,134,50,133],[435,319,187,114,87,113],[639,268,178,175,63,174],
+ [817,277,197,169,85,168],[1014,271,143,175,67,174],[1157,269,193,177,85,176],[1350,272,180,174,65,173],
+ [19,501,172,183,69,182],[215,506,221,180,68,179],[456,534,148,59,112,58],[649,485,98,233,49,232],
+ [809,456,101,253,50,252],[966,500,168,188,84,187],[1166,506,198,180,99,179],[1366,515,146,195,56,194],
+ [22,747,146,204,84,203],[207,750,156,202,97,201],[367,747,138,204,107,203],[524,753,179,145,89,144],
+ [711,806,183,131,91,130],[912,887,157,75,78,74],[1076,847,109,115,52,114],[1207,821,123,140,48,139],
+ [1353,728,123,232,60,231],
 ];
 
 // ================= フレームロール（state→フレーム番号） =================
 // 旧2キャラ（手動計測シート）のレイアウト
-const ROLES_AOI={ idle:[0,1], walk:[2,3,4,5], crouch:8, gStand:21, gCrouch:23,
+const ROLES_AOI={ idle:[0,1], walk:[2,3,4,5], crouch:8, gStand:27, gCrouch:23,
   lp:[11,12], clp:10, hk:[18,19], sweep:22, fb:[13,14], dp:13, rush:14,
   jump:16, jkick:[17,20], hit:[24,25], fall:[25,26], down:29, getup:[30,31], win:7 };
 const ROLES_RYUJI={ ...ROLES_AOI, hk:[18,17] };
@@ -128,14 +141,16 @@ const ROLES_RYUJI={ ...ROLES_AOI, hk:[18,17] };
 const ROLES_GEN={ idle:[0,1,2], walk:[3,4,5,6], crouch:8, gStand:22, gCrouch:23,
   lp:[12,13], clp:10, hk:[14,15], sweep:11, fb:[16,17], dp:18, rush:17,
   jump:20, jkick:[21,21], hit:[24,25], fall:[26,27], down:29, getup:[30,30], win:31 };
-const ROLES_GOUMA={ idle:[0,1], walk:[3,4,5], crouch:8, gStand:12, gCrouch:9,
-  lp:[11,13], clp:10, hk:[11,13], sweep:10, fb:[16,14], dp:23, rush:17,
-  jump:19, jkick:[19,19], hit:[24,25], fall:[26,26], down:28, getup:[30,30], win:31 };
-// kensei/prism の1536x1024生成シートは ROLES_GEN とレイアウトが異なるため専用マップを使う。
-// ケンセイ実レイアウト: row3=波動(16,17) 火球絵のみ(18) 構え(19) 昇龍(20) 旋風脚(21,22) 上段蹴り(23)
-const ROLES_KENSEI={ idle:[0,1,2], walk:[3,4,5,6], crouch:8, gStand:19, gCrouch:9,
-  lp:[11,12], clp:9, hk:[13,15], sweep:10, fb:[16,17], dp:20, rush:21,
-  jump:20, jkick:[22,23], hit:[24,24], fall:[25,26], down:28, getup:[30,30], win:31 };
+const ROLES_BRONT={ idle:[0,1,2], walk:[3,4,5,6,7], crouch:8, gStand:21, gCrouch:23,
+  lp:[11,12], clp:17, hk:[13,14], sweep:10, fb:[13,14], dp:19, rush:14,
+  jump:19, jkick:[20,20], hit:[24,25], fall:[27,28], down:29, getup:[30,31], win:21 };
+const ROLES_GOUMA={ idle:[0,1], walk:[3,4,5,6], crouch:8, gStand:23, gCrouch:19,
+  lp:[11,12], clp:9, hk:[13,14], sweep:10, fb:[16,17], dp:[20,21], rush:[32,14],
+  jump:22, jkick:[22,22], hit:[24,25], fall:[26,27], down:28, getup:[29,30], win:31 };
+// ケンセイ実測33フレーム配列 (F_KENSEI) 準拠: 24=立ガード, 19-20=昇龍2コマ, 21-22=旋風脚2コマ, 23=上段蹴り, 32=勝利
+const ROLES_KENSEI={ idle:[0,1,2], walk:[3,4,5,6,7], crouch:8, gStand:24, gCrouch:9,
+  lp:[11,12], clp:9, hk:[11,23], sweep:10, fb:[16,17], dp:[19,20], rush:[21,22],
+  jump:19, jkick:[22,23], hit:[25,26], fall:[27,28], down:29, getup:[30,31], win:32 };
 // プリズム実レイアウト: row3=構え(16,17) 細ビーム発射(18) 立ち(19) ボディ(20) ビーム発射(21) ビーム絵のみ(22,23)
 // row4=上段蹴り(24) 膝(25) 浮かされ(26) 落下(27) ダウン(28,29) 起き(30) 勝利(31)
 // 18/21〜23 はキャラ不在 or ビーム合成セルなので使わない（dp/ガード等は追加シートを prismExtra で使用）
@@ -163,20 +178,32 @@ const EXTRA_SAYO={
   cannonSpikeRise:12,
   cannonSpikeLand:4
 };
+// 全キャラ共通拡張モーションシート規格（char-<id>-extra.png / 1776x444 / 8x2）
+// 必殺技・超必・投げ・勝利の16スロット標準。他キャラへもそのまま横展開可能。
+const EXTRA_STD={
+  fb:[0,1,2],         // 飛び道具: 溜め → 発射 → 残心
+  dp:[3,4,5],         // 対空技: 踏み込み → 上昇斬り上げ → 空中落下
+  tatsu:[6,7,8],      // 突進/回転技: 正面回転 → 背面回転 → 着地硬直
+  throw:[9,10,11],    // 投げ: 掴み → 引き込み/担ぎ → 投げ放ち
+  sup:[12,13,14],     // 超必殺技: 暗転気合溜め → 全力発射 → 残心
+  win:15              // 専用勝利ポーズ
+};
 
 // ================= キャラクター定義 =================
 const CHARS={
   ryuji:{ id:'ryuji', name:'リュウジ', title:'港町の拳', img:'ryuji', frames:F_RYUJI, scale:1.19, roles:ROLES_RYUJI, voice:'ryuji',
+    extraImg:'ryujix', extraFrames:null, extra:EXTRA_STD,
     sp:{ fb:{type:'proj', name:'烈火弾', spd:6.2, dmg:10, r:20},
          dp:{name:'牙昇拳', dmg:16, vy:-13.5},
          tatsu:{type:'rush', name:'旋風脚', spd:7.5, dmg:12, dur:22},
          sup:{type:'proj', name:'嵐砕波', spd:9.5, dmg:30, r:30} }},
   aoi:{ id:'aoi', name:'アオイ', title:'奪われたリング', img:'aoi', frames:F_AOI, scale:1.03, spd:1.1, roles:ROLES_AOI, voice:'aoi',
+    extraImg:'aoix', extraFrames:null, extra:EXTRA_STD,
     sp:{ fb:{type:'proj', name:'弧月針', spd:7.6, dmg:9, r:14, life:40},
          dp:{name:'天砕踵', dmg:15, vy:-14.5},
          tatsu:{type:'rush', name:'螺旋穿ち', spd:10, dmg:13, dur:18, low:true},
          sup:{type:'rush', name:'流星連脚', spd:11, dmg:32, dur:20} }},
-  bront:{ id:'bront', name:'ブロント', title:'鉄屑街の怪腕', img:'bront', frames:F_BRONT, scale:1.58, roles:ROLES_GEN, voice:'bront',
+  bront:{ id:'bront', name:'ブロント', title:'鉄屑街の怪腕', img:'bront', frames:F_BRONT, scale:1.58, roles:ROLES_BRONT, voice:'bront',
     sp:{ fb:{type:'rush', name:'アイアンショルダー', spd:8.5, dmg:14, dur:20},
          dp:{name:'クレーンキャッチ', dmg:18, vy:-10, airGrab:true},
          cmdGrab:{name:'ブレイカークラッチ', dmg:22, range:62},
@@ -199,7 +226,7 @@ const CHARS={
          sup:{type:'proj', name:'殲滅核', spd:11, dmg:38, r:34, warm:true} }},
   // ケンセイ・ノヴァ: 白道着＋赤グローブのオリジナル。リュウジ系の波動昇龍型（別スキン相当）。
   // char-kensei-nova.png は 1536x1024 / 8x4 の生成シート → sliceSheetByGrid で切り出し、ROLES_GEN を使用。
-  kenseiNova:{ id:'kenseiNova', name:'ケンセイ・ノヴァ', title:'白道着の閃', img:'kensei', frames:null, scale:1.13, roles:ROLES_KENSEI, voice:'kensei',
+  kenseiNova:{ id:'kenseiNova', name:'ケンセイ・ノヴァ', title:'白道着の閃', img:'kensei', frames:F_KENSEI, scale:1.13, roles:ROLES_KENSEI, voice:'kensei',
     sp:{ fb:{type:'proj', name:'閃光弾', spd:6.6, dmg:10, r:20},
          dp:{name:'昇閃拳', dmg:16, vy:-13.5},
          tatsu:{type:'rush', name:'旋衝脚', spd:7.8, dmg:12, dur:22},
@@ -404,9 +431,10 @@ function getFrameIdx(f){
     }
     case 'fb':    return t<8?R.fb[0]:R.fb[1];
     case 'beam':{ const b=R.beam||[R.fb[0],R.hk[1]]; return t<f.beamWind ? b[0] : b[1]; }
-    case 'dp':    return R.dp;
-    case 'rush':  return R.rush;
+    case 'dp':    return Array.isArray(R.dp) ? R.dp[t<10?0:Math.min(R.dp.length-1,1)] : R.dp;
+    case 'rush':  return Array.isArray(R.rush) ? R.rush[(t>>2)%R.rush.length] : R.rush;
     case 'backdash': return f.chr.sp.backdash.cell;   // サヨ限定 cell19 frame_19_backdash
+    case 'throw': return R.lp[1];
     case 'jump':  return f.airAtk?(f.airAtk.t<5?R.jkick[0]:R.jkick[1]):R.jump;
     case 'fall':  return t<6?R.fall[0]:R.fall[1];
     case 'down':  return R.down;
@@ -451,6 +479,37 @@ function sayoExtra(f){
   if(f.state==='dpland' && f.dpCfg && f.dpCfg.extra==='cannonSpike'){
     return E.cannonSpikeLand;   // 片膝ガード(S-05)で着地
   }
+  return null;
+}
+
+// 共通拡張モーションシート（EXTRA_STD準拠）のフレーム解決。
+function stdExtra(f){
+  const E=f.chr.extra;
+  if(!E || !f.chr.extraFrames || !E.fb) return null;
+  if(f.state==='fb'){
+    if(f.fbSuper && E.sup) return f.t<11 ? E.sup[0] : f.t<22 ? E.sup[1] : E.sup[2];
+    return f.t<7 ? E.fb[0] : f.t<17 ? E.fb[1] : E.fb[2];
+  }
+  if(f.state==='dp' && E.dp){
+    return f.t<4 ? E.dp[0] : (f.vy<1.5 ? E.dp[1] : E.dp[2]);
+  }
+  if(f.state==='rush'){
+    if(f.rushCfg && f.rushCfg===f.chr.sp.sup && E.sup){
+      const dur=f.rushCfg.dur || 20;
+      if(f.t<4) return E.sup[0];
+      if(f.t>=dur-6) return E.sup[2];
+      return ((f.t>>1)%2) ? E.sup[1] : E.sup[2];
+    }
+    if(E.tatsu){
+      const dur=(f.rushCfg && f.rushCfg.dur) || 22;
+      if(f.t>=dur-4) return E.tatsu[2];
+      return ((f.t>>2)%2) ? E.tatsu[1] : E.tatsu[0];
+    }
+  }
+  if(f.state==='throw' && E.throw){
+    return f.t<6 ? E.throw[0] : f.t<13 ? E.throw[1] : E.throw[2];
+  }
+  if(f.state==='win' && E.win!=null) return E.win;
   return null;
 }
 
@@ -568,7 +627,9 @@ function sliceSheetByGrid(img, cols, rows, groundIdx, hxSet){
 function loadAssets(){
   const defs=[
     ['aoi','assets/char-aoi.png'],
+    ['aoix','assets/char-aoi-extra.png'],
     ['ryuji','assets/char-ryuji.png'],
+    ['ryujix','assets/char-ryuji-extra.png'],
     ['bront','assets/char-bront.png'],
     ['sayo','assets/char-sayo.png'],
     ['sayox','assets/char-sayo-extra.png'],
@@ -592,19 +653,18 @@ function loadAssets(){
     const im=new Image();
     im.onload=()=>{
       IMGS[key]=im;
-      // 生成シート（8x4）はロード時にセル分割してフレーム配列を作る
-      // ケンセイ: 攻撃の拳/脚が右のセル境界を越えるフレームは右のみ拡張（#28仰向けは左のみ）。
-      // #15/#25 は隣ポーズと絵が融合しているため拡張しない。
-      if(key==='kensei') CHARS.kenseiNova.frames=sliceSheetByGrid(im,8,4,undefined,
-        new Map([[10,[0,.45]],[11,[0,.45]],[12,[0,.45]],[13,[0,.45]],[14,[0,.45]],[17,[0,.45]],[22,[0,.45]],[26,[0,.45]],[28,[.45,0]]]));
-      // 第4=ダウン(28)は1セルに2ポーズあるため接地側のみ採用。
-      // 第5=横はみ出しを追うフレーム: 11/12=立ちパンチの拳, 20=ビームの腕,
-      //   26/27=空中やられ(吹き飛びで体が横に伸びる), 28=ダウンの胴体。
-      // ハイキック(13/14)等は隣ポーズが近く巻き込むため対象外。
-      else if(key==='prism') CHARS.prismGuard.frames=sliceSheetByGrid(im,8,4,new Set([28]),new Set([11,12,20,26,27,28]));
+      // ケンセイは実測 F_KENSEI(33体) を直接使うため自動グリッド切り出し不要。
+      if(key==='prism') CHARS.prismGuard.frames=sliceSheetByGrid(im,8,4,new Set([28]),new Set([11,12,20,26,27,28]));
       else if(key==='sayo') CHARS.sayo.frames=sliceSheetByGrid(im,8,4);
       else if(key==='prismx') CHARS.prismGuard.extraFrames=sliceSheetByGrid(im,8,4);
       else if(key==='sayox') CHARS.sayo.extraFrames=sliceSheetByGrid(im,8,2);
+      else if(key==='ryujix' || key==='aoix'){
+        const fr=sliceSheetByGrid(im,8,2);
+        // 空中モーション(対空上昇/落下・回転突進の正背面)は足元重心でなく中央X基準にして回転・上昇ブレを防止
+        for(const i of [4,5,6,7]) if(fr[i]) fr[i][4]=fr[i][2]/2;
+        if(key==='ryujix') CHARS.ryuji.extraFrames=fr;
+        else if(key==='aoix') CHARS.aoi.extraFrames=fr;
+      }
       done();
     };
     im.onerror=done;
@@ -730,6 +790,7 @@ const SFX={
   block: ()=>{ if(!playSnd('guard',0.7)) beep(140,90,0.08,'square',0.10); },
   fb:    ()=>{ if(!playSnd('flame',0.8)) beep(220,720,0.22,'sine',0.12); },
   super: ()=>{ if(!playSnd('flame2',0.95)){beep(160,900,0.4,'sawtooth',0.14); beep(80,400,0.4,'sine',0.1);} },
+  superFlash: ()=>{ beep(420,1680,0.28,'sine',0.13); beep(210,840,0.32,'triangle',0.11); beep(880,1760,0.16,'square',0.05); },
   dp:    ()=>{ if(!playSnd('k_swing',0.85)) beep(330,990,0.18,'square',0.1); },
   swing: ()=>{ playSnd(pick(['swing','k_swing']),0.45); },
   jump:  ()=>{ if(!playSnd('jump',0.5)) beep(300,520,0.08,'sine',0.07); },
@@ -1044,10 +1105,15 @@ class Fighter{
     opp.hp=Math.max(0,opp.hp-dmg);
     opp.flashT=4; opp.airAtk=null;
     if(opp.hp<=0) voice(opp,'death1',0.95,{force:true}); else voice(opp,'damage2',0.78);
+    pushCallout(this.idx, sup ? 'SUPER THROW!' : 'THROW!', sup ? '#ffd24a' : '#7fd4ff');
     opp.state='fall'; opp.t=0; opp.vy=-8.5; opp.vx=dir*4.4;
     this.meter=Math.min(100,this.meter+10);
     game.score[this.idx]+=dmg*105;
-    this.state='atk'; this.startAttack('s_hp'); this.t=this.atk.startup; this.hitConsumed=true;
+    if(this.chr.extra && this.chr.extra.throw){
+      this.state='throw'; this.t=0; this.hitConsumed=true;
+    }else{
+      this.state='atk'; this.startAttack('s_hp'); this.t=this.atk.startup; this.hitConsumed=true;
+    }
     checkKO();
   }
   // ブロント: コマ投げ / 超必投げ（63214P）
@@ -1056,7 +1122,7 @@ class Fighter{
     if(!cfg) return false;
     const sup=(cfg===this.chr.sp.supGrab);
     if(Math.abs(opp.x-this.x)<=cfg.range && this.throwable(opp)){
-      if(sup){ this.meter=0; game.flash=14; SFX.super(); }
+      if(sup){ this.meter=0; triggerSuperFreeze(this, cfg.name); }
       this.doThrow(opp,cfg.dmg,'special1',sup);
     }else{
       this.startAttack('s_hp'); // 空振り
@@ -1084,7 +1150,7 @@ class Fighter{
   specialBeam(alt){
     const cfg= alt ? this.chr.sp.supAlt : this.chr.sp.sup;
     if(!cfg || this.meter<100) return false;
-    this.meter=0; game.flash=14; SFX.super(); voice(this,'special1',0.95,{force:true,cd:26});
+    this.meter=0; triggerSuperFreeze(this, cfg.name); voice(this,'special1',0.95,{force:true,cd:26});
     this.state='beam'; this.t=0; this.hitConsumed=true;
     this.beamCfg={dmg:cfg.dmg, name:cfg.name, fast:!!cfg.fast};
     this.beamWind = cfg.fast?6:14; this.beamActive=18; this.beamRec=16;
@@ -1103,7 +1169,7 @@ class Fighter{
     if(sup && this.meter<100) return;
     if(sup && cfg.type==='beam'){ this.specialBeam(false); return; }  // ビーム超必へ委譲
     if(cfg.type==='proj' && projectiles.some(pr=>pr.owner===this&&!pr.dead)) return;
-    if(sup){ this.meter=0; game.flash=14; SFX.super(); voice(this,'special1',0.95,{force:true,cd:26}); }
+    if(sup){ this.meter=0; triggerSuperFreeze(this, cfg.name); voice(this,'special1',0.95,{force:true,cd:26}); }
     else if(cfg.type==='proj'){ SFX.fb(); attackVoice(this,{special:true}); }
     else { SFX.dp(); attackVoice(this,{special:true}); }
     if(cfg.type==='proj'){
@@ -1212,9 +1278,15 @@ class Fighter{
           this.state='dpland'; this.t=22;
         }
         break;
-      case 'fb':
+      case 'fb':{
         this.t++;
-        if(this.t===8 && !this.fbSpawned){
+        const hasStdSup = !!(this.fbSuper && this.chr.extra && this.chr.extra.sup);
+        const fireAt = hasStdSup ? 11 : 8;
+        const endAt  = hasStdSup ? 30 : 24;
+        if(hasStdSup && this.t<fireAt && this.t%2===0){
+          spark(this.x-this.facing*10, this.y-76*this.hitScale, '#ffd24a', 3);
+        }
+        if(this.t===fireAt && !this.fbSpawned){
           this.fbSpawned=true;
           if(this.fbOptic){
             // 足元ビーム: 地面付近を走る低い水平弾
@@ -1227,8 +1299,9 @@ class Fighter{
             spawnProj(this,this.fbSuper); this.meter=Math.min(100,this.meter+(this.fbSuper?0:4));
           }
         }
-        if(this.t>=24) this.state='idle';
+        if(this.t>=endAt) this.state='idle';
         break;
+      }
       case 'beam':{
         this.t++;
         const w=this.beamWind, a=this.beamActive;
@@ -1290,6 +1363,11 @@ class Fighter{
         if(this.t>=bd.dur){ this.state='idle'; this.t=0; }
         break;
       }
+      case 'throw':
+        // 専用投げモーション（EXTRA_STD.throw: 掴み→引き込み→投げ放ち）
+        this.t++;
+        if(this.t>=22){ this.state='idle'; this.t=0; }
+        break;
       case 'win': case 'ko_wait':
         break;
       default:{ // idle / walk / crouch
@@ -1386,7 +1464,7 @@ class Fighter{
     ctx.beginPath(); ctx.ellipse(f.x,GROUND+5,32,8,0,0,Math.PI*2); ctx.fill();
 
     // 一部キャラの状態は追加モーションシートから描画する（未ロード時は通常フレームへフォールバック）
-    const exIdx=prismExtra(f) ?? sayoExtra(f);
+    const exIdx=prismExtra(f) ?? sayoExtra(f) ?? stdExtra(f);
     let src, frameArr;
     if(exIdx!=null && IMGS[f.chr.extraImg] && f.chr.extraFrames){
       src=IMGS[f.chr.extraImg]; frameArr=f.chr.extraFrames[exIdx];
@@ -1402,6 +1480,10 @@ class Fighter{
     let ox=cx*sc, oy=footY*sc;
     // サヨ・スパイラルアロー: 回転中(起動/着地コマ以外)は低空を飛ぶよう少し浮かせる
     if(f.chr.id==='sayo' && f.state==='rush' && f.rushCfg && f.rushCfg.extra==='spiralArrow' && f.t>=4 && f.t<20) oy+=14;
+    // EXTRA_STD 回転突進技（旋風脚・螺旋穿ち等）: 回転中のみ浮かせる（超必地上ラッシュは浮かせない）
+    if(f.chr.extra===EXTRA_STD && f.state==='rush' && (!f.rushCfg || f.rushCfg!==f.chr.sp.sup) && f.t<((f.rushCfg&&f.rushCfg.dur)||22)-4){
+      oy += (f.rushCfg && f.rushCfg.low) ? 14 : 22;
+    }
 
     ctx.save();
     ctx.translate(f.x, f.y);
@@ -1419,8 +1501,8 @@ class Fighter{
     ctx.filter='none';
     ctx.restore();
 
-    // 昇龍拳の炎エフェクト（スプライトの上に重ねる）
-    if(f.state==='dp'){
+    // 昇龍拳の炎エフェクト（専用対空モーションが無いキャラのみ簡易エフェクトを重ねる）
+    if(f.state==='dp' && !(f.chr.extra && f.chr.extra.dp)){
       ctx.save();
       ctx.translate(f.x, f.y);
       ctx.globalAlpha=0.38;
@@ -1439,6 +1521,10 @@ function aiTeleport(f,opp){
   if(f.tpCd>0){ f.tpCd--; return; }
   if(Math.random()>=0.012) return;
   f.tpCd=180; f.tpT=24;
+  // ワープ元座標に専用ワープ残像スプライト (F_GOUMA[32]) を残す
+  if(f.chr.frames && f.chr.frames[32]){
+    game.afterimages.push({x:f.x, y:f.y, facing:f.facing, chr:f.chr, frameArr:f.chr.frames[32], t:0, dur:18});
+  }
   spark(f.x,f.y-60,'#ff4a4a',10);
   const side=Math.random()<0.5?1:-1;
   f.x=Math.max(60,Math.min(W-60, opp.x+side*72));
@@ -1520,8 +1606,24 @@ const game={
   sel:[0,1], selPhase:0, stageIdx:0,   // stageIdx: 0=RANDOM, 1..=STAGE_IDS
   storyChar:0, storyNodes:null, storyIdx:0,
   lastHitSuper:false, superFxT:0,   // スーパーコンボKO背景演出
+  superFreeze:0, superActor:null, superName:'',
+  firstHitDone:false, callouts:[], afterimages:[],
 };
 const SUPERFX_DUR=36;   // 約0.6秒（render基準60fps）
+const SUPER_FREEZE_DUR=22;
+
+function triggerSuperFreeze(actor, moveName){
+  game.superFreeze=SUPER_FREEZE_DUR;
+  game.superActor=actor;
+  game.superName=moveName || 'SUPER COMBO';
+  game.flash=12;
+  SFX.super();
+  SFX.superFlash();
+}
+function pushCallout(side, text, col){
+  game.callouts.push({side, text, col:col||'#ffd24a', t:0, dur:48});
+  if(game.callouts.length>4) game.callouts.shift();
+}
 let p1=new Fighter(0,CHARS.ryuji);
 let p2=new Fighter(1,CHARS.aoi);
 
@@ -1553,13 +1655,15 @@ function storyStart(cid){
   const nodes=[
     {type:'text', bg:'harbor', lines:['【 '+st.title+' 】','',...wrapText(st.intro,24)]},
   ];
-  for(const oid of st.route){
-    const o=OPPONENTS[oid];
+  for(let i=0;i<st.route.length;i++){
+    const oid=st.route[i], o=OPPONENTS[oid];
     // 相手セリフはプレイヤー別に分岐、さらに自キャラの返しを下に表示（掛け合い）。未定義はintroで代替。
     const d=(VS_DIALOG[oid] && VS_DIALOG[oid][cid]) || {opp:o.intro, reply:''};
     const lines=['VS  '+o.name,'',...wrapText('「'+d.opp+'」',22)];
     if(d.reply) lines.push('',...wrapText(CHARS[cid].name+'「'+d.reply+'」',22));
-    nodes.push({type:'text', bg:o.stage, lines});
+    nodes.push({type:'text', bg:o.stage, stageNo:i+1, stageTotal:st.route.length,
+      oppChar:o.char, oppName:o.name, oppLines:wrapText('「'+d.opp+'」',26),
+      replyLines:d.reply ? wrapText('「'+d.reply+'」',26) : [], lines});
     nodes.push({type:'fight', opp:o.char, oppName:o.name, stage:o.stage});
   }
   nodes.push({type:'text', bg:'neon', ending:true, lines:[...wrapText(st.ending,24),'','── '+CHARS[cid].name+'  STORY CLEAR ──']});
@@ -1592,6 +1696,8 @@ function startRound(n){
   projectiles=[]; particles=[];
   game.timer=99*60;
   game.lastHitSuper=false; game.superFxT=0;
+  game.superFreeze=0; game.superActor=null; game.superName='';
+  game.firstHitDone=false; game.callouts=[]; game.afterimages=[];
   game.state='intro'; game.stateTimer=130;
   SFX.round();
 }
@@ -1620,7 +1726,10 @@ function resolveAttack(att,def){
     SFX.block();
     game.hitstop=4;
   }else{
+    const wasCounter = (def.state==='atk' || def.state==='fb');
     def.takeHit(info.dmg,dir,info.kd);
+    if(!game.firstHitDone){ game.firstHitDone=true; pushCallout(att.idx,'FIRST ATTACK!','#ffd24a'); }
+    else if(wasCounter){ pushCallout(att.idx,'COUNTER!','#ff6a3a'); }
     att.meter=Math.min(100,att.meter+12);
     game.score[att.idx]+=info.dmg*105;
     spark(px,py,info.heavy?'#ffd24a':'#ff8844',info.heavy?12:8);
@@ -1700,6 +1809,19 @@ function pushApart(){
 // ================= 進行 =================
 function step(){
   game.frame++;
+  for(const c of game.callouts) c.t++;
+  game.callouts=game.callouts.filter(c=>c.t<c.dur);
+  for(const a of game.afterimages) a.t++;
+  game.afterimages=game.afterimages.filter(a=>a.t<a.dur);
+  if(game.superFreeze>0){
+    // スーパーコンボ暗転フリーズ中: 演出だけ進め、入力履歴は維持
+    game.superFreeze--;
+    if(game.state==='fight'){
+      p1.pushDir(humanInput(MAP1));
+      if(game.mode==='2p') p2.pushDir(humanInput(MAP2));
+    }
+    return;
+  }
   if(game.hitstop>0){
     // ヒットストップ中も方向履歴とボタン先行入力は保持する
     game.hitstop--;
@@ -2112,13 +2234,24 @@ function drawTitle(){
   pxText('BGM: MusMus / SE: 効果音ラボ / VOICE: フリーボイス素材屋すぱらんど',W/2,501,10,'#776655');
 }
 
-function drawCharPreview(key,cx,baseY,scale,filt){
-  const c=CHARS[key], src=IMGS[c.img];
-  if(!src || !c.frames) return;
-  const [sx,sy,sw,sh,fx,footY]=c.frames[c.roles.idle[0]];
+function drawCharPreview(key,cx,baseY,scale,filt,flipX,useWin){
+  const c=CHARS[key];
+  if(!c) return;
+  let src=IMGS[c.img], fr=null;
+  if(useWin && c.extra && c.extra.win!=null && IMGS[c.extraImg] && c.extraFrames && c.extraFrames[c.extra.win]){
+    src=IMGS[c.extraImg]; fr=c.extraFrames[c.extra.win];
+  }else if(useWin && c.frames && c.roles && c.roles.win!=null && c.frames[c.roles.win]){
+    fr=c.frames[c.roles.win];
+  }else if(c.frames){
+    fr=c.frames[c.roles.idle[0]];
+  }
+  if(!src || !fr) return;
+  const [sx,sy,sw,sh,fx,footY]=fr;
   ctx.save();
   if(filt) ctx.filter=filt;
-  ctx.drawImage(src, sx,sy,sw,sh, cx-fx*scale, baseY-footY*scale, sw*scale, sh*scale);
+  ctx.translate(cx, baseY);
+  if(flipX) ctx.scale(-1, 1);
+  ctx.drawImage(src, sx,sy,sw,sh, -fx*scale, -footY*scale, sw*scale, sh*scale);
   ctx.restore();
 }
 
@@ -2192,11 +2325,11 @@ function drawEndingStory(n,me){
     ctx.fillRect(x,y,2,2);
   }
 
-  const bob=Math.sin(t/18)*5;
-  const charX=130-80*(1-inT);
+  const bob=Math.sin(t/18)*4;
+  const charX=138-80*(1-inT);
   ctx.save();
   ctx.globalAlpha=inT;
-  drawCharPreview(game.storyChar, charX, 430+bob, 1.58+Math.sin(t/55)*0.025, '');
+  drawCharPreview(game.storyChar, charX, 434+bob, 1.48+Math.sin(t/55)*0.02, '', false, true);
   ctx.restore();
 
   pxText(me.name, W/2-40, 58, 30, '#ffd24a');
@@ -2227,16 +2360,26 @@ function drawEpilogueStory(n,me){
   // 流れる粒子
   for(let i=0;i<22;i++){ const x=(i*73+t*0.5)%W, y=(i*47+t*0.18)%H;
     ctx.fillStyle='rgba(150,210,255,.10)'; ctx.fillRect(x,y,2,2); }
-  // キャラ左フェードイン＋上下揺れ
-  const bob=Math.sin(t/20)*4, charX=120-70*(1-inT);
+  // キャラ左フェードイン＋上下揺れ（専用勝利ポーズ優先）
+  const bob=Math.sin(t/20)*4, charX=130-70*(1-inT);
   ctx.save(); ctx.globalAlpha=inT;
-  drawCharPreview(game.storyChar, charX, 432+bob, 1.5+Math.sin(t/60)*0.02, '');
+  drawCharPreview(game.storyChar, charX, 434+bob, 1.42+Math.sin(t/60)*0.02, '', false, true);
   ctx.restore();
   pxText(me.name+'  EPILOGUE', W/2+40, 56, 22, '#ffd24a');
   // 本文の順次フェードイン
   const lines=n.lines;
   for(let i=0;i<lines.length;i++){ const a=easeOutCubic((t-20-i*14)/44); if(a<=0) continue;
-    ctx.save(); ctx.globalAlpha=a; pxText(lines[i], 264, 150+i*38, 20, '#fdf0d0', 'left'); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha=a; pxText(lines[i], 264, 146+i*38, 20, '#fdf0d0', 'left'); ctx.restore(); }
+  // 最終パネルにクリア装飾とスコア表示
+  if(n.epiIdx===n.epiTotal){
+    const aEnd=easeOutCubic((t-54)/36);
+    if(aEnd>0){
+      ctx.save(); ctx.globalAlpha=aEnd;
+      pxText('──  THE END  ──', W/2+60, 322, 26, '#ffd24a');
+      pxText('THANK YOU FOR PLAYING!   SCORE: '+String(game.score[0]).padStart(5,'0'), W/2+60, 356, 15, '#9cf');
+      ctx.restore();
+    }
+  }
   // パネル番号 ◆◇◇
   let dots=''; for(let i=1;i<=n.epiTotal;i++) dots += (i===n.epiIdx?'◆':'◇')+' ';
   pxText(dots.trim(), W/2, H-66, 16, '#9cf');
@@ -2249,13 +2392,71 @@ function drawStory(){
   const n=game.storyNodes[game.storyIdx];
   if(n.epilogue){ drawEpilogueStory(n,me); return; }
   if(n.ending){ drawEndingStory(n,me); return; }
+  const t=Math.max(0, game.frame-(n.enterFrame||game.frame));
+  const inT=easeOutCubic(t/26);
   drawBG();
-  ctx.fillStyle='rgba(0,0,12,.72)'; ctx.fillRect(0,0,W,H);
-  drawCharPreview(game.storyChar, 130, 430, 1.5, '');
-  pxText(me.name+'  STORY', W/2, 60, 30, '#ffd24a');
+  if(n.oppChar){
+    // 対戦前掛け合い: 左右に両キャラが向かい合って対峙＋下部ダイアログ枠
+    ctx.fillStyle='rgba(4,6,18,.60)'; ctx.fillRect(0,0,W,H);
+    const stageLbl = n.stageNo===n.stageTotal ? 'FINAL STAGE' : ('STAGE '+n.stageNo+' / '+n.stageTotal);
+    ctx.fillStyle='rgba(10,16,38,.82)'; ctx.fillRect(0,14,W,46);
+    ctx.fillStyle='#ffd24a'; ctx.fillRect(0,14,W,2); ctx.fillRect(0,60,W,2);
+    pxText(stageLbl+'   ──   VS  '+n.oppName, W/2, 38, 22, '#ffd24a');
+
+    // 左: 主人公 / 右: 相手キャラ（反転対峙）
+    const meX = 165 - 60*(1-inT);
+    const oppX = W - 165 + 60*(1-inT);
+    const meScale = Math.min(1.38, 1.16 * (me.scale/1.15));
+    const oppChr = CHARS[n.oppChar];
+    const oppScale = Math.min(1.42, 1.16 * ((oppChr?oppChr.scale:1.15)/1.15));
+    ctx.save(); ctx.globalAlpha=inT;
+    drawCharPreview(game.storyChar, meX, 344, meScale, '');
+    drawCharPreview(n.oppChar, oppX, 344, oppScale, '', true, false);
+    ctx.restore();
+
+    // 下部ダイアログボックス（行数に応じて下段位置を自動調整）
+    ctx.fillStyle='rgba(8,12,28,.90)'; ctx.fillRect(28, 332, W-56, 158);
+    ctx.strokeStyle='#ffd24a'; ctx.lineWidth=2; ctx.strokeRect(28, 332, W-56, 158);
+
+    // 相手セリフ（上段）
+    const a1=easeOutCubic((t-6)/18);
+    if(a1>0){
+      ctx.save(); ctx.globalAlpha=a1;
+      pxText(n.oppName, 52, 354, 15, '#ff8866', 'left');
+      for(let i=0;i<n.oppLines.length;i++)
+        pxText(n.oppLines[i], 52, 376+i*21, 16, '#fbe9c0', 'left');
+      ctx.restore();
+    }
+    // 自キャラ返し（下段）
+    if(n.replyLines && n.replyLines.length){
+      const a2=easeOutCubic((t-22)/18);
+      const replyTop = 376 + Math.max(1, n.oppLines.length)*21 + 14;
+      if(a2>0){
+        ctx.save(); ctx.globalAlpha=a2;
+        pxText(me.name, 52, replyTop, 15, '#7fd4ff', 'left');
+        for(let i=0;i<n.replyLines.length;i++)
+          pxText(n.replyLines[i], 52, replyTop+21+i*21, 16, '#ffffff', 'left');
+        ctx.restore();
+      }
+    }
+    if(t>18 && game.frame%40<28) pxText('▶ ENTER', W-88, 474, 15, '#ffd24a');
+    return;
+  }
+  // プロローグ画面
+  ctx.fillStyle='rgba(4,6,18,.74)'; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.globalAlpha=inT;
+  drawCharPreview(game.storyChar, 134 - 50*(1-inT), 432, 1.45, '');
+  ctx.restore();
+  pxText(me.name+'  STORY', W/2+30, 58, 30, '#ffd24a');
+  ctx.fillStyle='rgba(12,18,40,.72)'; ctx.fillRect(244, 100, W-276, 326);
+  ctx.strokeStyle='rgba(255,210,74,.55)'; ctx.lineWidth=2; ctx.strokeRect(244, 100, W-276, 326);
   const lines=n.lines;
   for(let i=0;i<lines.length;i++){
-    pxText(lines[i], 264, 140+i*36, 19, '#fbe9c0', 'left');
+    const a=easeOutCubic((t-6-i*6)/18);
+    if(a<=0) continue;
+    ctx.save(); ctx.globalAlpha=a;
+    pxText(lines[i], 268, 136+i*34, i===0?21:18, i===0?'#ffd24a':'#fbe9c0', 'left');
+    ctx.restore();
   }
   if(game.frame%40<28) pxText('▶ ENTER', W-90, H-40, 17, '#fff');
 }
@@ -2300,12 +2501,79 @@ function render(){
   drawHUD();
   ctx.save();
   ctx.translate(_shx,_shy);
-  p1.draw(); p2.draw();
+  // 残像描画（ゴウマ・零式転移等）
+  for(const a of game.afterimages){
+    const img=IMGS[a.chr.img];
+    if(!img || !a.frameArr) continue;
+    const [sx,sy,sw,sh,cx,fy]=a.frameArr;
+    const sc=a.chr.scale;
+    ctx.save();
+    ctx.globalAlpha=Math.max(0, 0.72*(1-a.t/a.dur));
+    ctx.translate(a.x, a.y);
+    if(a.facing<0) ctx.scale(-1,1);
+    ctx.drawImage(img, sx,sy,sw,sh, -cx*sc,-fy*sc, sw*sc,sh*sc);
+    ctx.restore();
+  }
+  if(game.superFreeze>0 && game.superActor){
+    // 非発動キャラを描いてから暗転＋集中リング＋発動キャラを前面描画
+    const other=(game.superActor===p1)?p2:p1;
+    other.draw();
+    const prog=1-(game.superFreeze/SUPER_FREEZE_DUR);
+    ctx.fillStyle='rgba(4,8,28,0.74)';
+    ctx.fillRect(-16,-16,W+32,H+32);
+    const ax=game.superActor.x, ay=game.superActor.y-92*game.superActor.hitScale;
+    // 集中スピードライン
+    ctx.save();
+    ctx.strokeStyle='rgba(120,220,255,0.65)';
+    ctx.lineWidth=2;
+    for(let i=0;i<16;i++){
+      const ang=(i/16)*Math.PI*2 + prog*0.6;
+      const r0=26+(1-prog)*45, r1=180+(i%3)*55;
+      ctx.beginPath();
+      ctx.moveTo(ax+Math.cos(ang)*r0, ay+Math.sin(ang)*r0);
+      ctx.lineTo(ax+Math.cos(ang)*r1, ay+Math.sin(ang)*r1);
+      ctx.stroke();
+    }
+    // 収束＆拡散リング
+    const rRing=Math.max(10, (1-prog)*170);
+    ctx.strokeStyle='#fff'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.arc(ax,ay,rRing,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='#6cf'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(ax,ay,rRing*0.65,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    game.superActor.draw();
+  }else{
+    p1.draw(); p2.draw();
+  }
   for(const p of particles){
     ctx.fillStyle=p.col;
     ctx.fillRect(p.x-2,p.y-2, p.life>6?5:3, p.life>6?5:3);
   }
   ctx.restore();
+  // スーパーコンボ発動カットイン帯（HUD下に表示）
+  if(game.superFreeze>0 && game.superActor){
+    const prog=1-(game.superFreeze/SUPER_FREEZE_DUR);
+    const slide=Math.min(1, prog*3.2);
+    const dir=game.superActor.idx===0?1:-1;
+    const bx=dir>0 ? -240+240*slide : W-W*slide;
+    ctx.save();
+    ctx.fillStyle='rgba(12,24,68,0.88)';
+    ctx.fillRect(0, 114, W, 56);
+    ctx.fillStyle='#ffd24a'; ctx.fillRect(0, 112, W, 3); ctx.fillRect(0, 170, W, 3);
+    pxText('SUPER COMBO!', W/2 + (1-slide)*dir*120, 129, 16, '#7fd4ff');
+    pxText(game.superActor.name+'  ──  '+game.superName+'  ──', W/2 + (1-slide)*dir*160, 152, 24, '#ffd24a');
+    ctx.restore();
+  }
+  // 対戦コールアウト（FIRST ATTACK / COUNTER / THROW）
+  for(let i=0;i<game.callouts.length;i++){
+    const c=game.callouts[i];
+    const alpha=c.t<6 ? c.t/6 : (c.t>c.dur-12 ? (c.dur-c.t)/12 : 1);
+    const cx=c.side===0 ? 150 : W-150;
+    const cy=108 + i*22 - Math.min(8, c.t*0.6);
+    ctx.save(); ctx.globalAlpha=Math.max(0,alpha);
+    pxText(c.text, cx, cy, 17, c.col);
+    ctx.restore();
+  }
   // 状態テキスト
   if(game.state==='intro'){
     if(game.stateTimer>45) pxText('ROUND '+game.round,W/2,H/2-30,52,'#ffd24a');
