@@ -147,9 +147,13 @@ const ROLES_BRONT={ idle:[0,1,2], walk:[3,4,5,6,7], crouch:8, gStand:21, gCrouch
 const ROLES_GOUMA={ idle:[0,1], walk:[3,4,5,6], crouch:8, gStand:23, gCrouch:19,
   lp:[11,12], clp:9, hk:[13,14], sweep:10, fb:[16,17], dp:[20,21], rush:[14,17],
   jump:22, jkick:[22,22], hit:[24,25], fall:[26,27], down:28, getup:[29,30], win:31 };
-// ケンセイ実測33フレーム配列 (F_KENSEI) 準拠: 24=立ガード, 19-20=昇龍2コマ, 21-22=旋風脚2コマ, 23=上段蹴り, 32=勝利
-const ROLES_KENSEI={ idle:[0,1,2], walk:[3,4,5,6,7], crouch:8, gStand:24, gCrouch:9,
-  lp:[11,12], clp:9, hk:[11,23], sweep:10, fb:[16,17], dp:[19,20], rush:[21,22],
+// ケンセイ実測33フレーム配列 (F_KENSEI) 準拠:
+// 0-3=呼吸構え4コマ(往復ループ), 11=左ジャブ, 12=右ストレート, 13=引き手タメ/残心, 14=全力強正拳突き,
+// 19-20=昇龍2コマ(しゃがみ強P対空にも活用), 21-22=旋風脚/牽制蹴り, 23=上段回し蹴り, 24=立ガード, 32=勝利
+const ROLES_KENSEI={ idle:[0,1,2,3,2,1], walk:[4,5,6,7], crouch:8, gStand:24, gCrouch:9,
+  lp:[1,11,1], mp:[11,12,13], hp:[13,14,13],
+  lk:[3,21,3], mk:[21,23,3], hk:[13,23,2],
+  clp:9, chp:[8,19,8], sweep:10, fb:[16,17], dp:[19,20], rush:[21,22],
   jump:21, jkick:[22,23], hit:[25,26], fall:[27,28], down:29, getup:[30,31], win:32 };
 // プリズム実レイアウト: row3=構え(16,17) 細ビーム発射(18) 立ち(19) ボディ(20) ビーム発射(21) ビーム絵のみ(22,23)
 // row4=上段蹴り(24) 膝(25) 浮かされ(26) 落下(27) ダウン(28,29) 起き(30) 勝利(31)
@@ -225,13 +229,13 @@ const CHARS={
          tatsu:{type:'rush', name:'鬼旋脚', spd:9.5, dmg:14, dur:20, low:true},
          warpGrab:{name:'零式捕獲', dmg:20, range:60},
          sup:{type:'proj', name:'殲滅核', spd:11, dmg:38, r:34, warm:true} }},
-  // ケンセイ・ノヴァ: 白道着＋赤グローブのオリジナル。リュウジ系の波動昇龍型（別スキン相当）。
-  // char-kensei-nova.png は 1536x1024 / 8x4 の生成シート → sliceSheetByGrid で切り出し、ROLES_GEN を使用。
+  // ケンセイ・ノヴァ: 白閃流の若き継承者。白道着＋赤グローブ、白銀の斬空・閃光エフェクトと剛直な空手技を持つ。
   kenseiNova:{ id:'kenseiNova', name:'ケンセイ・ノヴァ', title:'白道着の閃', img:'kensei', frames:F_KENSEI, scale:1.13, roles:ROLES_KENSEI, voice:'kensei',
-    sp:{ fb:{type:'proj', name:'閃光弾', spd:6.6, dmg:10, r:20},
-         dp:{name:'昇閃拳', dmg:16, vy:-13.5},
-         tatsu:{type:'rush', name:'旋衝脚', spd:7.8, dmg:12, dur:22},
-         sup:{type:'proj', name:'白閃覇', spd:9.5, dmg:30, r:30} }},
+    extraImg:'kenseix', extraFrames:null, extra:EXTRA_STD,
+    sp:{ fb:{type:'proj', name:'閃光弾', spd:6.8, dmg:10, r:20, kensei:true},
+         dp:{name:'昇閃拳', dmg:16, vy:-13.8, kensei:true},
+         tatsu:{type:'rush', name:'旋衝脚', spd:8.0, dmg:12, dur:22, kensei:true},
+         sup:{type:'proj', name:'白閃覇', spd:9.6, dmg:30, r:30, kensei:true} }},
   // プリズムガード: ビーム特化のオリジナルキャラ。横ビーム/対空/連打/足元ビーム/巨大ビーム超必。
   // base = char-prism-guard.png (1536x1024 / 8x4), extra = char-prism-guard-extra.png (1717x916 / 8x4)。
   // どちらも sliceSheetByGrid(img, 8, 4) で image.width/8, image.height/4 ごとに切る。
@@ -321,44 +325,48 @@ const STAGES={
 };
 const STAGE_IDS=Object.keys(STAGES);
 
-// ================= ストーリーデータ（story-draft.js 統合） =================
+// ================= ストーリーデータ（ZERO3風 師弟・ライバル群像劇＆勝利メッセージ統合） =================
 const OPPONENTS={
-  alleyGuard:   {char:'bront', name:'路地の用心棒',  stage:'rainy',    intro:'ここから先は招待客だけだ。拳で通行証を見せな。'},
-  harborHunter: {char:'sayo',  name:'港の賞金稼ぎ',  stage:'harbor',   intro:'探し物があるなら、まず私を黙らせてからにしな。'},
-  ryujiRival:   {char:'ryuji', name:'港町の拳',      stage:'tropical', intro:'その目、本気だな。なら遠慮はいらない。'},
-  aoiRival:     {char:'aoi',   name:'奪われたリング',stage:'subway',   intro:'あんたも財団を追ってるの？ なら、まず実力を見せて。'},
-  exTrainer:    {char:'bront', name:'元トレーナー',  stage:'temple',   intro:'勝つだけじゃ何も変わらない。だが負ければ全て終わる。'},
-  silentWitness:{char:'sayo',  name:'沈黙の目撃者',  stage:'neon',     intro:'財団の名前を口にしたね。聞かなかったことにはできない。'},
-  brontEnforcer:{char:'bront', name:'財団の重装回収屋',stage:'subway', intro:'逃げた兵器は回収する。それが俺の契約だ。'},
-  gouma:        {char:'gouma', name:'ゴウマ',        stage:'helipad',  intro:'最終戦闘データを取得する。敗北は許可されていない。'},
+  alleyGuard:   {char:'bront',      name:'路地の用心棒',       stage:'rainy',    intro:'ここから先は招待客だけだ。拳で通行証を見せな。'},
+  harborHunter: {char:'sayo',       name:'港の賞金稼ぎ',       stage:'harbor',   intro:'探し物があるなら、まず私を黙らせてからにしな。'},
+  ryujiRival:   {char:'ryuji',      name:'港町の拳・リュウジ', stage:'tropical', intro:'その目、本気だな。なら遠慮はいらない。'},
+  aoiRival:     {char:'aoi',        name:'奪われたリング',     stage:'subway',   intro:'あんたも財団を追ってるの？ なら、まず実力を見せて。'},
+  prismRebel:   {char:'prismGuard', name:'脱走した光学兵士',   stage:'subway',   intro:'その先へ行く気か。研究棟の闇は生半可な覚悟では抜けられない。'},
+  exTrainer:    {char:'bront',      name:'元トレーナー',       stage:'temple',   intro:'勝つだけじゃ何も変わらない。だが負ければ全て終わる。'},
+  silentWitness:{char:'sayo',       name:'沈黙の目撃者',       stage:'neon',     intro:'財団の名前を口にしたね。聞かなかったことにはできない。'},
+  brontEnforcer:{char:'bront',      name:'財団の重装回収屋',   stage:'subway',   intro:'逃げた兵器は回収する。それが俺の契約だ。'},
+  gouma:        {char:'gouma',      name:'実験格闘家・ゴウマ', stage:'helipad',  intro:'最終戦闘データを取得する。敗北は許可されていない。'},
 };
-// 対戦前の掛け合い: [相手ID][プレイヤーキャラID] = { opp:相手セリフ(プレイヤー別に分岐), reply:自キャラの返し }
-// ルート上で当たる組み合わせのみ定義。未定義の組はOPPONENTS.introを相手セリフに使う（返しなし）。
+// 対戦前の掛け合い: [相手ID][プレイヤーキャラID] = { opp:相手セリフ, reply:自キャラの返し }
 const VS_DIALOG={
   alleyGuard:{
     ryuji:{opp:'ここから先は招待客だけだ。拳で通行証を見せな。', reply:'その通行証ならこの拳にある。兄を探してる、通すぞ。'},
     aoi:{opp:'ジム上がりの嬢ちゃんが何の用だ。遊び場じゃねえぞ。', reply:'遊びじゃない。潰された仲間の分まで、退いてもらう。'},
     sayo:{opp:'影みてえにすり抜けやがって。賞金首か？', reply:'人違い。今日は私が狩る番。そこ、どいて。'},
-    kenseiNova:{opp:'白い道着……道場破りのつもりか？', reply:'破るのではない、確かめるだけだ。師の拳が通じるかをな。'},
+    kenseiNova:{opp:'白い道着で闇市とはな……道場破りのつもりか、若造？', reply:'盗まれた師の「道場印」を追っている。取引相手を吐いてもらうぞ。'},
   },
   harborHunter:{
     ryuji:{opp:'兄を探す坊や？ 情報はタダじゃない。まず私を黙らせな。', reply:'なら口より先に、その足を止める。'},
     aoi:{opp:'財団のデータ狙い？ 同じ獲物を追う者同士、潰し合おう。', reply:'獲物じゃない、仲間の名誉よ。あなたには渡さない。'},
     bront:{opp:'鉄屑街の怪腕がなぜここに。あんたの賞金、上がってるよ。', reply:'金の話はもう終いだ。退かねえなら、力ずくで通る。'},
-    kenseiNova:{opp:'道場印を探す求道者か。悪いが、それも金になる。', reply:'印は売り物ではない。引いてくれ。'},
+    kenseiNova:{opp:'道場印を探す求道者か。悪いが、それも金になる。', reply:'師の遺した印は売り物ではない。引いてくれ。'},
   },
   ryujiRival:{
     aoi:{opp:'君も財団を追うのか。だが、先は譲れない。', reply:'譲ってとは言わない。実力で抜く。'},
     bront:{opp:'怪腕のブロント……契約を破ったらしいな。', reply:'ああ、守るもんを思い出した。退け、坊主。'},
     sayo:{opp:'影足のサヨ。証人を狙う連中とは違うらしいな。', reply:'ええ、私は狩る側。あなたの本気、見せて。'},
+    kenseiNova:{opp:'あんたが白閃流のケンセイか。ゴウマを倒すのは俺の拳だ——譲れねえ！', reply:'俺も師の魂を奴から取り戻す。烈火と白閃、どちらが砕くか勝負だ！'},
     prismGuard:{opp:'ヘッドギアの兵士か。財団の犬には見えんが。', reply:'もう誰の犬でもない。確かめたきゃ、拳で来い。'},
   },
   aoiRival:{
     ryuji:{opp:'あんたも財団を追ってるの？ なら、まず実力を見せて。', reply:'兄の手がかりがその先にある。悪いが、本気で行く。'},
     bront:{opp:'用心棒上がりが寝返った？ 信じていいの？', reply:'信じなくていい。拳で示す、それだけだ。'},
     sayo:{opp:'証人さん、ひとりで抱えないで。私も財団が憎い。', reply:'なら尚更、退けない。あなたの覚悟、試させて。'},
-    kenseiNova:{opp:'道着の人、迷いがないのね。少し羨ましい。', reply:'迷いはある。だが拳に込めれば、前へ進める。'},
+    kenseiNova:{opp:'その白道着、白閃流ね？ あんたの流派の型も財団に狙われてるわ！', reply:'やはりクロガネ財団の仕業か。退けぬ理由は同じらしいな——参る！'},
     prismGuard:{opp:'計画から逃げた兵士？ 利用されただけかも。', reply:'利用されない力を、今ここで証明する。'},
+  },
+  prismRebel:{
+    kenseiNova:{opp:'止まれ求道者。白閃流の秘伝データは既に実験体「ゴウマ」へ移植された。', reply:'何だと……師の型を兵器に！？ ならばお前を超えて、この手で確かめる！'},
   },
   exTrainer:{
     aoi:{opp:'教え子のお前が、また拳を握るとはな。', reply:'あなたに習った拳で、今度は奪い返す。'},
@@ -378,37 +386,75 @@ const VS_DIALOG={
     aoi:{opp:'奪ったデータも、じき無意味になる。測定を始める。', reply:'仲間の名は数字じゃない。あんたを止めて証明する。'},
     bront:{opp:'契約違反者を回収する。抵抗は最終データに記録する。', reply:'記録ごと、ぶっ壊してやる。'},
     sayo:{opp:'証拠は消す。お前の沈黙も、ここで完成させる。', reply:'消せないよ。私の映像は、もう街に流れてる。'},
-    kenseiNova:{opp:'継承された拳など、ただの旧式データだ。', reply:'旧くとも、折れぬ。師の拳を思い知れ。'},
+    kenseiNova:{opp:'白閃流・玄斎の型は既に解析を終えた。継承者よ、旧式の原本として散れ。', reply:'型は写せても、積み上げた魂までは盗めぬ！ 受けろ——真の「白閃覇」を！'},
     prismGuard:{opp:'失敗作が戻ったか。最大出力で再測定する。', reply:'失敗作じゃない。この光で、計画ごと焼き切る。'},
   },
 };
+// ストZERO3風 勝利メッセージ（WIN QUOTE）: 特定相手専用セリフ + キャラ汎用セリフ
+const WIN_QUOTES={
+  kenseiNova:{
+    alleyGuard:'道場印は既に地下大会「STREET VEIN」の本戦へ運ばれたか……。ならば正面から乗り込むまでだ。',
+    aoiRival:'真っ直ぐで鋭い蹴りだ。案ずるな、財団が踏みにじった格闘家の誇りは俺がまとめて取り返す。',
+    prismRebel:'迷いのない光だ。お前が命懸けで掴んだ自由、無駄にはせぬ——研究棟の最上階へ行くぞ。',
+    ryujiRival:'熱い拳だったぞ、リュウジ！ お前の兄への想いも背負って行く——ゴウマは俺が討つ！',
+    default:'型をなぞるだけでは届かぬ高みがある。師よ、見守っていてくれ。',
+  },
+  ryuji:{
+    aoiRival:'あんたのジムの無念も分かった。この先にある研究棟は、俺が必ずこじ開ける。',
+    default:'拳の熱だけは嘘をつかねえ。兄貴、今そこまで行くぞ！',
+  },
+  aoi:{
+    ryujiRival:'いい拳ね。でも退けないの、私の後ろには仲間のリングがあるから！',
+    exTrainer:'ありがとうございました、先生。今の私なら、もう誰にもリングを奪わせない！',
+    default:'私たちの名前はデータなんかじゃない。この足で証明してみせる！',
+  },
+  bront:{
+    ryujiRival:'いい目をしてやがるな坊主。だが俺にも、鉄屑街で待ってるガキどもがいるんでな！',
+    default:'金で動く時代は終わりだ。この怪腕は、守るもんのために振るう！',
+  },
+  sayo:{
+    ryujiRival:'真っ直ぐな拳ね。でも闇を暴くのは、影を走る私の役目よ。',
+    exTrainer:'リングの外にも戦場はある。夜の路地から、財団の息の根を止めるわ。',
+    default:'記録はすべて撮った。夜はもう、財団の思い通りにはならない。',
+  },
+  prismGuard:{
+    brontEnforcer:'契約なら破棄だ。俺は兵器じゃない、自分の意志で立つ一人の人間だ！',
+    ryujiRival:'あんたの拳には体温がある。俺もこの光で、自分の名前を取り戻す。',
+    default:'リミッターは自分の意志で制御する。この光は、誰の道具でもない！',
+  },
+};
 const STORIES={
-  ryuji:{ title:'消えた兄の影',
+  ryuji:{ title:'消えた兄の影', rival:'aoiRival',
     intro:'港町でジムを継ぐはずだった兄が、地下大会 STREET VEIN を最後に消えた。残された出場登録証を握り、リュウジは財団の興行へ単身踏み込む。',
     route:['alleyGuard','harborHunter','aoiRival','silentWitness','gouma'],
     ending:'兄は戻らない。それでもリュウジは拳を握り、財団の奥へ進む。',
     epilogue:['クロガネ財団は崩れ、地下大会 STREET VEIN は静かに幕を閉じた。','兄の消えた研究棟で、リュウジは古いグローブを一つだけ見つける。','「まだ終わっちゃいない」——港町に戻った拳は、次の手がかりを探し続ける。'] },
-  aoi:{ title:'奪われたリング',
+  aoi:{ title:'奪われたリング', rival:'exTrainer',
     intro:'アオイのジムは、クロガネ財団に試合を仕組まれ潰された。仲間は散り、残ったのはリングネームだけ。奪われた名誉とデータを取り戻すため、彼女は敵が主催する大会へ自ら上がる。',
     route:['alleyGuard','harborHunter','ryujiRival','exTrainer','gouma'],
     ending:'アオイは財団のデータを奪い、仲間たちの名前を背負って次の戦いへ向かう。',
     epilogue:['奪い返したデータは、潰されたジムの不正を白日の下にさらした。','仲間たちのリングネームが、もう一度ポスターに並ぶ。','アオイは新しいジムの扉を開ける。今度は、誰にも奪わせない。'] },
-  bront:{ title:'鉄屑街の怪腕',
+  bront:{ title:'鉄屑街の怪腕', rival:'ryujiRival',
     intro:'鉄屑街で育ったブロントは、借金の形に財団大会の用心棒をしていた。だが扉の奥の人体実験を目撃し、契約を破る。守るべきは賞金ではなく、街に残した子どもたちだと気づいて。',
     route:['ryujiRival','aoiRival','harborHunter','silentWitness','gouma'],
     ending:'ブロントは賞金を捨て、鉄屑街へ帰る。守るべき場所は、リングの外にもある。',
     epilogue:['賞金には手をつけなかった。借金取りは、もう来ない。','鉄屑街の子どもたちが、怪腕のブロントに駆け寄る。','リングの外にも守るべきものがある——彼はもう、それを知っている。'] },
-  sayo:{ title:'夜路地の影足',
+  sayo:{ title:'夜路地の影足', rival:'exTrainer',
     intro:'夜の路地で財団の密輸を撮影した、ただ一人の証人——それがサヨ。追われる日々に終止符を打つため、狩られる側から狩る側へ回り、証拠を手に大会へ潜入する。',
     route:['alleyGuard','aoiRival','ryujiRival','exTrainer','gouma'],
     ending:'サヨの記録映像は街中へ流れた。沈黙していた夜が、ついに財団の名を叫び始める。',
     epilogue:['流出した映像は一晩で街を駆け巡った。','沈黙していた路地に、財団を告発する声が満ちていく。','影足のサヨは次の闇へ消える。狩る側で在り続けるために。'] },
-  kenseiNova:{ title:'白道着の継承',
-    intro:'師が遺した道場印が、闇市で取引されていた。継承の証を取り戻すため、ケンセイ・ノヴァは白い道着のまま地下大会へ降りる。受け継いだ拳が今も折れず在ることを示すために。',
-    route:['alleyGuard','harborHunter','aoiRival','silentWitness','gouma'],
-    ending:'白い道着は朝日に染まった。ケンセイは師の拳が確かに受け継がれたことを知る。',
-    epilogue:['取り戻した道場印を、ケンセイは静かに師の墓前へ置く。','白い道着に、確かに受け継がれた拳が宿っている。','朝日の差す道場で、彼は新しい弟子に最初の構えを教える。'] },
-  prismGuard:{ title:'光に背く兵士',
+  kenseiNova:{ title:'白道着の継承 — 白閃、闇を裂く', rival:'ryujiRival',
+    intro:'亡き師・玄斎が遺した白閃流の秘伝「道場印」が盗まれ、闇市へ流れた。背後に蠢くクロガネ財団の実験体計画——。「型をなぞるな、己の拳で閃け」師の遺言を胸に、ケンセイは白道着のまま夜の街へ降りる。',
+    route:['alleyGuard','aoiRival','prismRebel','ryujiRival','gouma'],
+    ending:'砕け散った実験核の中から、傷一つない「道場印」が転がり落ちた。夜明けの風が白い道着を揺らし、ケンセイは師の拳が己の魂となったことを知る。',
+    epilogue:[
+      'クロガネ財団の研究棟は崩壊し、盗まれた古流武術のデータは闇と共に消え去った。',
+      '桜舞う山寺へ戻ったケンセイは、取り戻した「道場印」を静かに師・玄斎の墓前へ供える。',
+      '「型をなぞるな、己の拳で閃け」——ゴウマを砕いた最後の一撃に、師の遺言の真意が宿っていた。',
+      '朝日の差す道場でケンセイは黒帯を締め直し、新たな弟子たちに最初の構えを示す。白閃の道は、これからも続いていく。'
+    ] },
+  prismGuard:{ title:'光に背く兵士', rival:'brontEnforcer',
     intro:'財団の光学兵器計画——その被験体として造られたのがプリズムガード。ヘッドギアの奥で名前さえ奪われた青年は施設を脱走する。「この力は誰のものでもない」と証明するため、再びリングへ立つ。',
     route:['silentWitness','aoiRival','brontEnforcer','ryujiRival','gouma'],
     ending:'巨大な光は研究施設の夜を裂いた。プリズムガードはヘッドギアを外し、初めて自分の目で朝を見る。',
@@ -418,24 +464,33 @@ const STORIES={
 function getFrameIdx(f){
   const R=f.chr.roles, t=f.t, fr=f.frame;
   switch(f.state){
-    case 'idle': return R.idle[Math.floor(fr/24)%R.idle.length];
+    case 'idle': return R.idle[Math.floor(fr/16)%R.idle.length];
     case 'walk': return R.walk[Math.floor(fr/6)%R.walk.length];
+    case 'dash': return R.walk[Math.min(1, R.walk.length-1)];
     case 'crouch': case 'dpland': return R.crouch;
     case 'block': return f.crouchHeld?R.gCrouch:R.gStand;
     case 'atk':{
       const a=f.atk;
       if(!a) return R.idle[0];
       if(a.mash) return (t>>2)%2 ? R.lp[1] : R.lp[0];   // 百裂掌
-      if(a.crouch) return a.btn==='k' ? R.sweep : R.clp;
-      const pair = a.btn==='k' ? R.hk : R.lp;
-      return t<a.startup ? pair[0] : pair[1];
+      const holdEnd = a.startup + a.active + Math.min(7, Math.max(3, (a.rec*0.48)|0));
+      if(a.crouch){
+        if(a.btn==='k') return t<a.startup ? R.crouch : (t<holdEnd ? R.sweep : R.crouch);
+        if(a.str==='h' && R.chp) return t<a.startup ? R.chp[0] : (t<holdEnd ? R.chp[1] : R.chp[2]);
+        return t<a.startup ? R.crouch : (t<holdEnd ? R.clp : R.crouch);
+      }
+      const seq = a.btn==='k' ? (R[a.str+'k']||R.hk) : (R[a.str+'p']||R.lp);
+      if(t<a.startup) return seq[0];
+      if(t<holdEnd)   return seq[1];
+      return seq.length>=3 ? seq[2] : seq[0];
     }
     case 'fb':    return t<8?R.fb[0]:R.fb[1];
     case 'beam':{ const b=R.beam||[R.fb[0],R.hk[1]]; return t<f.beamWind ? b[0] : b[1]; }
     case 'dp':    return Array.isArray(R.dp) ? R.dp[t<10?0:Math.min(R.dp.length-1,1)] : R.dp;
     case 'rush':  return Array.isArray(R.rush) ? R.rush[(t>>2)%R.rush.length] : R.rush;
-    case 'backdash': return f.chr.sp.backdash.cell;   // サヨ限定 cell19 frame_19_backdash
+    case 'backdash': return (f.chr.sp.backdash && f.chr.sp.backdash.cell!=null) ? f.chr.sp.backdash.cell : R.jump;
     case 'throw': return R.lp[1];
+    case 'thrown': return t<6 ? R.hit[0] : R.fall[0];
     case 'jump':  return f.airAtk?(f.airAtk.t<5?R.jkick[0]:R.jkick[1]):R.jump;
     case 'fall':  return t<6?R.fall[0]:R.fall[1];
     case 'down':  return R.down;
@@ -487,6 +542,15 @@ function sayoExtra(f){
 function stdExtra(f){
   const E=f.chr.extra;
   if(!E || !f.chr.extraFrames || !E.fb) return null;
+  // ラウンド1開幕の気合構えイントロ演出（気を練って残心構え→通常構えへ移行）
+  if(game.state==='intro' && game.round===1 && f.state==='idle'){
+    if(game.stateTimer>136 && E.sup) return E.sup[0];
+    if(game.stateTimer>104) return E.fb[2];
+  }
+  // 対空しゃがみ強Pの予備動作に深いアッパー溜め(dp[0])を活用
+  if(f.state==='atk' && f.atk && f.atk.crouch && f.atk.btn==='p' && f.atk.str==='h' && f.t<f.atk.startup && E.dp){
+    return E.dp[0];
+  }
   if(f.state==='fb'){
     if(f.fbSuper && E.sup) return f.t<11 ? E.sup[0] : f.t<22 ? E.sup[1] : E.sup[2];
     return f.t<7 ? E.fb[0] : f.t<17 ? E.fb[1] : E.fb[2];
@@ -641,6 +705,7 @@ function loadAssets(){
     ['sayox','assets/char-sayo-extra.png'],
     ['gouma','assets/char-gouma.png'],
     ['kensei','assets/char-kensei-nova.png'],
+    ['kenseix','assets/char-kensei-nova-extra.png'],
     ['prism','assets/char-prism-guard.png'],
     ['prismx','assets/char-prism-guard-extra.png'],
     ['harbor','assets/stage-harbor.png'],
@@ -669,13 +734,14 @@ function loadAssets(){
         CHARS.prismGuard.extraFrames=fr;
       }
       else if(key==='sayox') CHARS.sayo.extraFrames=sliceSheetByGrid(im,8,2);
-      else if(key==='ryujix' || key==='aoix' || key==='brontx'){
+      else if(key==='ryujix' || key==='aoix' || key==='brontx' || key==='kenseix'){
         const fr=sliceSheetByGrid(im,8,2);
         // 空中モーション(対空上昇/落下・回転突進の正背面)は足元重心でなく中央X基準にして回転・上昇ブレを防止
         for(const i of [4,5,6,7]) if(fr[i]) fr[i][4]=fr[i][2]/2;
         if(key==='ryujix') CHARS.ryuji.extraFrames=fr;
         else if(key==='aoix') CHARS.aoi.extraFrames=fr;
         else if(key==='brontx') CHARS.bront.extraFrames=fr;
+        else if(key==='kenseix') CHARS.kenseiNova.extraFrames=fr;
       }
       done();
     };
@@ -991,26 +1057,65 @@ const EMPTY_INP={left:false,right:false,up:false,down:false,punch:false,kick:fal
 const MASH_ATK={startup:4, active:26, rec:10, dmg:4, push:3, kd:false, crouch:false, heavy:false,
   box:{x:18,y:-86,w:50,h:20}, btn:'p', str:'l', mash:true};
 
-// ================= パーティクル =================
-let particles=[];
+// ================= パーティクル＆ZERO3風ヒットスパーク・ダスト演出 =================
+let particles=[], fxBursts=[];
 function spark(x,y,col,n){
   for(let i=0;i<(n||8);i++){
-    particles.push({x,y,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.5)*8-1,life:10+Math.random()*8,col});
+    particles.push({x,y,vx:(Math.random()-0.5)*9,vy:(Math.random()-0.5)*9-1.2,life:10+Math.random()*9,col});
   }
+}
+// ZERO3風インパクト閃光（kind: 'light' | 'heavy' | 'super' | 'guard' | 'dust'）
+function spawnBurst(x,y,kind,col,dir){
+  const dur = kind==='super'?18 : kind==='heavy'?14 : kind==='guard'?12 : kind==='dust'?14 : 10;
+  fxBursts.push({x, y, kind, col:col||'#ffd24a', dir:dir||1, t:0, dur, rot:Math.random()*Math.PI});
+}
+function spawnDust(x,y,dir){
+  spawnBurst(x, y||GROUND, 'dust', 'rgba(235,230,220,0.75)', dir||0);
+  for(let i=0;i<5;i++){
+    particles.push({x:x+(Math.random()-0.5)*16, y:(y||GROUND)-2,
+      vx:(dir ? -dir*(1.2+Math.random()*2.5) : (Math.random()-0.5)*4.2),
+      vy:-0.8-Math.random()*1.8, life:9+Math.random()*7, col:'rgba(225,220,210,0.65)'});
+  }
+}
+// ZERO3風カラー残像トレイル（拡張シート描画中も正確にキャプチャ）
+function spawnAfterimage(f,style,dur){
+  const exIdx=prismExtra(f) ?? sayoExtra(f) ?? stdExtra(f);
+  let srcKey=f.chr.img, frameArr=null;
+  if(exIdx!=null && IMGS[f.chr.extraImg] && f.chr.extraFrames){
+    srcKey=f.chr.extraImg; frameArr=f.chr.extraFrames[exIdx];
+  }else if(f.chr.frames){
+    frameArr=f.chr.frames[getFrameIdx(f)];
+  }
+  if(!frameArr) return;
+  const filt = style==='super'
+    ? 'hue-rotate(175deg) saturate(260%) brightness(1.35)'
+    : style==='gold'
+    ? 'sepia(100%) saturate(320%) hue-rotate(5deg) brightness(1.35)'
+    : 'hue-rotate(190deg) saturate(190%) brightness(1.25)';
+  game.afterimages.push({x:f.x, y:f.y, facing:f.facing, chr:f.chr, srcKey, frameArr, filt, t:0, dur:dur||14});
 }
 function updParticles(){
   for(const p of particles){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.25; p.life--; }
   particles=particles.filter(p=>p.life>0);
+  for(const b of fxBursts) b.t++;
+  fxBursts=fxBursts.filter(b=>b.t<b.dur);
 }
 
 // ================= 飛び道具 =================
 let projectiles=[];
 function spawnProj(owner,sup){
   const cfg=sup?owner.chr.sp.sup:owner.chr.sp.fb;
+  const hits=sup?3:1;
+  // 発射マズルフラッシュ
+  const mx=owner.x+owner.facing*44, my=owner.y-72*owner.hitScale;
+  spawnBurst(mx, my, sup?'super':'light', cfg.kensei?'#e8f8ff':(sup?'#ffd24a':'#86d8ff'), owner.facing);
+  if(sup) spawnDust(owner.x, GROUND, owner.facing);
   projectiles.push({
-    x:owner.x+owner.facing*44, y:owner.y-72*owner.hitScale,
+    x:mx, y:my,
     vx:owner.facing*cfg.spd, owner, sup, dead:false, t:0,
-    dmg:cfg.dmg, r:cfg.r||20, warm:!!cfg.warm, life:cfg.life||9999, beamThin:!!cfg.beamThin
+    dmg:sup ? Math.max(4, Math.round(cfg.dmg/hits)) : cfg.dmg,
+    totalDmg:cfg.dmg, hitsLeft:hits, hitCd:0,
+    r:cfg.r||20, warm:!!cfg.warm, kensei:!!cfg.kensei, life:cfg.life||9999, beamThin:!!cfg.beamThin
   });
 }
 
@@ -1037,14 +1142,20 @@ class Fighter{
     this.pTimes=[]; this.airFb=false; this.tpCd=0; this.tpT=0;
     // プリズムガード用: 巨大ビーム超必 / 足元ビーム
     this.beamCfg=null; this.beamWind=0; this.beamActive=0; this.beamRec=0; this.fbOptic=false;
+    // ZERO3風アニメーション＆キャンセル・投げ同期・コンボ計測ステート
+    this.cancelWin=0; this.squashT=0; this.squashMode='land';
+    this.comboCount=0; this.comboDmg=0; this.inHitstun=false; this.comboHitBy=-1;
+    this.throwTarget=null; this.throwDmg=0; this.throwSup=false; this.thrower=null; this.throwRot=0;
   }
-  grounded(){ return this.y>=GROUND-0.5 && this.state!=='jump' && this.state!=='fall'; }
+  grounded(){ return this.y>=GROUND-0.5 && this.state!=='jump' && this.state!=='fall' && this.state!=='thrown'; }
   canAct(){ return ['idle','walk','crouch'].includes(this.state); }
   invul(){
-    if(this.state==='getup') return true;
-    if(this.state==='down') return true;
-    // バックダッシュ: 出始め数フレームだけ全身無敵（sp.backdash.invul）
-    if(this.state==='backdash') return this.t<=this.chr.sp.backdash.invul;
+    if(this.state==='getup' || this.state==='down' || this.state==='thrown' || this.state==='throw') return true;
+    // バックダッシュ／ステップ: 出始め数フレームだけ全身無敵
+    if(this.state==='backdash'){
+      const iv=(this.chr.sp.backdash && this.chr.sp.backdash.invul) || 4;
+      return this.t<=iv;
+    }
     if(this.state==='dp'){
       // サヨ・キャノンスパイク: 出始め1フレームだけ全身無敵。他キャラの昇龍は従来通り(t<8)
       if(this.dpCfg && this.dpCfg.extra==='cannonSpike') return this.t<=1;
@@ -1137,27 +1248,95 @@ class Fighter{
     if(h.length<3) return false;
     const now=performance.now();
     const a=h[h.length-1], b=h[h.length-2], c=h[h.length-3];
-    return a.d===4 && b.d===5 && c.d===4 && (now-c.t)<=280 && (now-a.t)<=40;
+    return a.d===4 && b.d===5 && c.d===4 && (now-c.t)<=280 && (now-a.t)<=45;
+  }
+  checkDash(){
+    const h=this.hist;
+    if(h.length<3) return false;
+    const now=performance.now();
+    const a=h[h.length-1], b=h[h.length-2], c=h[h.length-3];
+    return a.d===6 && b.d===5 && c.d===6 && (now-c.t)<=280 && (now-a.t)<=45;
+  }
+  // 通常技ヒット／ガード直後の必殺技・超必殺技キャンセル判定（ストZERO3直伝・人間コマンド＆CPU両対応）
+  trySpecialCancel(inp,opp){
+    if(this.cancelWin<=0 || game.state!=='fight') return false;
+    if(inp.cmd){
+      this.cancelWin=0;
+      if(inp.cmd==='super'){ spawnAfterimage(this,'gold',15); this.specialFB(true); pushCallout(this.idx,'SUPER CANCEL!','#ffd24a'); return true; }
+      if(inp.cmd==='dp'){ spawnAfterimage(this,'speed',12); this.specialDP(); return true; }
+      if(inp.cmd==='tatsu' && this.specialTatsu()){ spawnAfterimage(this,'speed',12); return true; }
+      if(inp.cmd==='fb'){ spawnAfterimage(this,'speed',12); this.specialFB(false); return true; }
+    }
+    if(this.bufP>0){
+      if(this.chr.sp.supAlt && this.meter>=100 && this.checkSeq([2,1,4,2,1,4])){
+        this.bufP=0; this.cancelWin=0; spawnAfterimage(this,'gold',15); this.specialBeam(true);
+        pushCallout(this.idx,'SUPER CANCEL!','#ffd24a'); return true;
+      }
+      if(this.chr.sp.cmdGrab && this.checkSeq([6,3,2,1,4])){
+        this.bufP=0; this.cancelWin=0; spawnAfterimage(this,'speed',12); this.cmdGrab(opp); return true;
+      }
+      if(this.meter>=100 && this.checkSeq([2,3,6,2,3,6])){
+        this.bufP=0; this.cancelWin=0; spawnAfterimage(this,'gold',15); this.specialFB(true);
+        pushCallout(this.idx,'SUPER CANCEL!','#ffd24a'); return true;
+      }
+      if(this.checkSeq([6,2,3]) || this.checkSeq([6,2,6])){
+        this.bufP=0; this.cancelWin=0; spawnAfterimage(this,'speed',12); this.specialDP(); return true;
+      }
+      if(this.checkSeq([2,3,6])){
+        this.bufP=0; this.cancelWin=0; spawnAfterimage(this,'speed',12); this.specialFB(false); return true;
+      }
+    }
+    if(this.bufK>0){
+      if(this.checkSeq([2,3,6]) && this.meter>=100 && !this.chr.sp.opticSweep){
+        this.bufK=0; this.cancelWin=0; spawnAfterimage(this,'gold',15); this.specialFB(true);
+        pushCallout(this.idx,'SUPER CANCEL!','#ffd24a'); return true;
+      }
+      if(this.chr.sp.opticSweep && this.checkSeq([2,3,6])){
+        this.bufK=0; this.cancelWin=0; spawnAfterimage(this,'speed',12); this.specialOptic(); return true;
+      }
+      if((this.checkSeq([2,1,4]) || this.checkSeq([2,4])) && this.chr.sp.tatsu){
+        this.bufK=0; this.cancelWin=0; spawnAfterimage(this,'speed',12); this.specialTatsu(); return true;
+      }
+      if(this.checkSeq([6,2,3]) || this.checkSeq([6,2,6])){
+        this.bufK=0; this.cancelWin=0; spawnAfterimage(this,'speed',12); this.specialDP(); return true;
+      }
+    }
+    return false;
   }
   startAttack(name){
     this.atkName=name;
     this.atk = name==='mash' ? MASH_ATK : this.chr.atk[name];
     if(!this.atk){ this.atk=this.chr.atk.s_lp; this.atkName='s_lp'; }
-    this.state='atk'; this.t=0; this.hitConsumed=false;
+    this.state='atk'; this.t=0; this.hitConsumed=false; this.cancelWin=0;
+    if(this.atk.heavy && !this.atk.crouch) spawnDust(this.x, GROUND, this.facing);
     SFX.swing();
     attackVoice(this,{str:this.atk.str, mash:this.atk.mash});
   }
-  // ---- 投げ ----
+  // ---- 投げ（EXTRA_STD.throw 対応キャラは掴み→担ぎ回転→叩きつけの同期モーション演出） ----
   throwable(opp){
-    return opp.grounded() && ['idle','walk','crouch','block','atk'].includes(opp.state);
+    return opp.grounded() && ['idle','walk','dash','crouch','block','atk'].includes(opp.state);
   }
   doThrow(opp,dmg,vName,sup){
     const dir=(opp.x>=this.x)?1:-1;
+    this.facing=dir;
+    moveVoice(this, vName || (sup ? 'sup' : 'throw'), sup ? 0.98 : 0.92);
+    if(this.chr.extra && this.chr.extra.throw){
+      // 同期投げ開始: t=0..5 掴み → t=6..12 背負い引き込み回転 → t=13 叩きつけフィニッシュ！
+      this.state='throw'; this.t=0; this.hitConsumed=true;
+      this.throwTarget=opp; this.throwDmg=dmg; this.throwSup=!!sup;
+      opp.state='thrown'; opp.t=0; opp.thrower=this; opp.throwRot=0;
+      opp.vx=0; opp.vy=0; opp.airAtk=null; opp.facing=-dir;
+      opp.x=Math.max(44, Math.min(W-44, this.x+dir*34)); opp.y=GROUND;
+      SFX.hit('p','l');
+      spawnBurst(this.x+dir*24, GROUND-78, 'light', '#fff', dir);
+      return;
+    }
+    // 専用投げシートが無いキャラ（サヨ・プリズム・ゴウマ）は即座に叩きつけ
     game.lastHitSuper=!!sup;
     game.hitstop=9; game.shake=10;
     SFX.throwSlam();
-    moveVoice(this, vName || (sup ? 'sup' : 'throw'), sup ? 0.98 : 0.92);
     spark(opp.x,opp.y-60,'#ffd24a',12);
+    spawnBurst(opp.x,opp.y-60,'heavy','#ffd24a',dir);
     opp.hp=Math.max(0,opp.hp-dmg);
     opp.flashT=4; opp.airAtk=null;
     if(opp.hp<=0) voice(opp,'death1',0.95,{force:true}); else voice(opp,'damage2',0.78);
@@ -1165,11 +1344,8 @@ class Fighter{
     opp.state='fall'; opp.t=0; opp.vy=-8.5; opp.vx=dir*4.4;
     this.meter=Math.min(100,this.meter+10);
     game.score[this.idx]+=dmg*105;
-    if(this.chr.extra && this.chr.extra.throw){
-      this.state='throw'; this.t=0; this.hitConsumed=true;
-    }else{
-      this.state='atk'; this.startAttack('s_hp'); this.t=this.atk.startup; this.hitConsumed=true;
-    }
+    registerCombo(this, opp, dmg);
+    this.state='atk'; this.startAttack('s_hp'); this.t=this.atk.startup; this.hitConsumed=true;
     checkKO();
   }
   // ブロント: コマ投げ / 超必投げ（63214P）
@@ -1272,16 +1448,22 @@ class Fighter{
   update(inp,opp){
     this.frame++;
     if(this.flashT>0) this.flashT--;
-    // 先行入力バッファ（硬直明けに技が出る）
-    if(inp.punch) this.bufP=8; else if(this.bufP>0) this.bufP--;
-    if(inp.kick)  this.bufK=8; else if(this.bufK>0) this.bufK--;
+    if(this.squashT>0) this.squashT--;
+    if(this.cancelWin>0) this.cancelWin--;
+    // コンボ被弾状態の自動解除（のけぞり・浮き・投げられから復帰したらコンボ終了）
+    if(this.inHitstun && !['hit','fall','thrown'].includes(this.state)){
+      this.inHitstun=false; this.comboHitBy=-1;
+    }
+    // 先行入力バッファ（硬直明け＆キャンセルに技が出る）
+    if(inp.punch) this.bufP=9; else if(this.bufP>0) this.bufP--;
+    if(inp.kick)  this.bufK=9; else if(this.bufK>0) this.bufK--;
     // 向き（行動可能時のみ）
     if(this.canAct()){
       const nf=(opp.x>=this.x)?1:-1;
       this.facing=nf;
     }
     this.inpBack = (opp.x>this.x ? inp.left : inp.right);
-    if(this.grounded()) this.pushDir(inp);
+    if(this.grounded() || this.state==='atk') this.pushDir(inp);
 
     switch(this.state){
       case 'hit':
@@ -1294,7 +1476,19 @@ class Fighter{
         break;
       case 'fall':
         this.x+=this.vx; this.y+=this.vy; this.vy+=0.7;
-        if(this.y>=GROUND){ this.y=GROUND; this.vy=0; this.vx=0; this.state='down'; this.t=50; SFX.thud(); spark(this.x,this.y-6,'#caa',6); }
+        // ストZERO3風 空中受身: 吹き飛び下降中（HP残存時）にP+Kまたは上＋ボタンで華麗に体勢立て直し！
+        if(this.hp>0 && this.t>12 && this.vy>1.5 && this.y<GROUND-24 && ((inp.punch&&inp.kick) || (inp.up&&(inp.punch||inp.kick)))){
+          this.vy=-5.2; this.vx=-this.facing*3.2; this.state='jump'; this.airAtk=null;
+          this.flashT=4; spawnAfterimage(this,'speed',12); spawnBurst(this.x,this.y-50,'guard','#7fd4ff',this.facing);
+          pushCallout(this.idx,'AIR RECOVERY!','#7fd4ff'); SFX.jump();
+          break;
+        }
+        this.t++;
+        if(this.y>=GROUND){
+          this.y=GROUND; this.vy=0; this.vx=0; this.state='down'; this.t=48;
+          this.squashT=6; this.squashMode='land';
+          SFX.thud(); spark(this.x,this.y-6,'#caa',6); spawnDust(this.x,GROUND,0);
+        }
         break;
       case 'down':
         this.t--;
@@ -1308,6 +1502,8 @@ class Fighter{
         break;
       case 'dp':
         this.t++;
+        if(this.t===1) spawnDust(this.x, GROUND, this.facing);
+        if(this.vy<-2 && this.t%3===1) spawnAfterimage(this, this.chr.id==='kenseiNova'?'speed':'super', 11);
         if(this.dpCfg && this.dpCfg.rise){
           if(!this.dpCfg.riseFall){
             // すかしキャノンスパイク: 蹴り伸び切りのまま50度斜め上へ画面上端まで一定速上昇
@@ -1319,18 +1515,16 @@ class Fighter{
         }else{
           this.y+=this.vy; this.vy+=0.78;
           // backflip(キャノンスパイク): 出始めから前方へ強めに踏み切り、斜め上ジャンプ軌道にする。
-          // 前方初速を徐々に減衰→t10以降は宙返りで後方へ戻す。
           this.x+=this.dpCfg&&this.dpCfg.backflip
             ? this.facing*(this.t<10 ? Math.max(1.2, 5.6-this.t*0.5) : -2.0)
             : this.facing*2.2;
-          // 蹴り上げコマ(t0-9)の間に当たらなかったら、すかし上昇へ分岐
           if(this.dpCfg&&this.dpCfg.backflip && this.t===10 && !this.hitConsumed) this.dpCfg.rise=true;
         }
         if(this.y>=GROUND && this.t>6){
           this.y=GROUND; this.vy=0;
-          // キャノンスパイクがヒットした場合は、もう半歩後ろ側に着地
           if(this.dpCfg && this.dpCfg.extra==='cannonSpike' && this.hitConsumed) this.x-=this.facing*22;
-          this.state='dpland'; this.t=22;
+          this.state='dpland'; this.t=20; this.squashT=6; this.squashMode='land';
+          spawnDust(this.x, GROUND, 0);
         }
         break;
       case 'fb':{
@@ -1338,16 +1532,16 @@ class Fighter{
         const hasStdSup = !!(this.fbSuper && this.chr.extra && this.chr.extra.sup);
         const fireAt = hasStdSup ? 11 : 8;
         const endAt  = hasStdSup ? 30 : 24;
+        if(this.fbSuper && this.t<=fireAt+6 && this.t%3===0) spawnAfterimage(this,'super',14);
         if(hasStdSup && this.t<fireAt && this.t%2===0){
-          spark(this.x-this.facing*10, this.y-76*this.hitScale, '#ffd24a', 3);
+          spark(this.x-this.facing*10, this.y-76*this.hitScale, this.chr.id==='kenseiNova'?'#bfefff':'#ffd24a', 3);
         }
         if(this.t===fireAt && !this.fbSpawned){
           this.fbSpawned=true;
           if(this.fbOptic){
-            // 足元ビーム: 地面付近を走る低い水平弾
             const c=this.chr.sp.opticSweep;
             projectiles.push({x:this.x+this.facing*40, y:GROUND-14, vx:this.facing*c.spd,
-              owner:this, sup:false, dead:false, t:0, dmg:c.dmg, r:c.r||10, warm:false,
+              owner:this, sup:false, dead:false, t:0, dmg:c.dmg, hitsLeft:1, hitCd:0, r:c.r||10, warm:false,
               low:true, beamThin:true, life:c.life||80});
             this.fbOptic=false;
           }else{
@@ -1360,8 +1554,8 @@ class Fighter{
       case 'beam':{
         this.t++;
         const w=this.beamWind, a=this.beamActive;
+        if(this.t<=w+a && this.t%3===0) spawnAfterimage(this,'super',14);
         if(this.t>w && this.t<=w+a){
-          // 発射中は数フレームごとにヒット判定を再有効化（多段）＋画面揺れ
           if((this.t-w)%4===1) this.hitConsumed=false;
           if(this.t===w+1){ game.flash=Math.max(game.flash,16); game.shake=Math.max(game.shake,16); SFX.super(); }
           game.shake=Math.max(game.shake,6);
@@ -1371,19 +1565,24 @@ class Fighter{
       }
       case 'rush':{
         this.t++;
-        // サヨ・スパイラルアロー: 最後のしゃがみ着地コマ(t>=20)は相手の方を向いて停止する
+        const isSupRush = !!(this.rushCfg && this.rushCfg===this.chr.sp.sup);
+        if(this.t%3===1) spawnAfterimage(this, isSupRush?'super':'speed', isSupRush?15:10);
         if(this.rushCfg && this.rushCfg.extra==='spiralArrow' && this.t>=20){
           this.facing=(opp.x>=this.x)?1:-1; this.vx=0;
         }
         this.x+=this.vx;
         const dur=(this.rushCfg&&this.rushCfg.dur)||20;
-        if(this.t>=dur){ this.state='idle'; this.vx=0; this.rushCfg=null; }
+        if(this.t>=dur){
+          this.state='idle'; this.vx=0; this.rushCfg=null;
+          this.squashT=5; this.squashMode='land'; spawnDust(this.x, GROUND, 0);
+        }
         break;
       }
       case 'atk':{
         this.t++;
+        // ヒット／ガード確認からのZERO3必殺技・スパコンキャンセル！
+        if(this.trySpecialCancel(inp, opp)) break;
         const a=this.atk;
-        // 百裂掌: 一定間隔でヒット判定を再有効化
         if(a.mash && this.t>a.startup && this.t%7===0) this.hitConsumed=false;
         if(this.t>=a.startup+a.active+a.rec){
           this.state=(a.crouch&&inp.down)?'crouch':'idle';
@@ -1394,34 +1593,91 @@ class Fighter{
         this.x+=this.vx; this.y+=this.vy; this.vy+=0.8;
         if(this.airAtk) this.airAtk.t++;
         else if(this.bufP>0 && this.chr.sp.airFb && !this.airFb && this.checkSeq([2,3,6])){
-          // ゴウマ: 空虚弾（空中236P / 斜め下弾）
           this.bufP=0; this.airFb=true;
           const c=this.chr.sp.airFb;
           projectiles.push({x:this.x+this.facing*30, y:this.y-70, vx:this.facing*c.spd, vy:c.vy,
-            owner:this, sup:false, dead:false, t:0, dmg:c.dmg, r:c.r, warm:!!c.warm, life:9999});
+            owner:this, sup:false, dead:false, t:0, dmg:c.dmg, hitsLeft:1, hitCd:0, r:c.r, warm:!!c.warm, life:9999});
           SFX.fb(); attackVoice(this,{special:true});
         }
         else if(this.bufP>0 && this.chr.sp.airDrop && !this.airAtk && this.checkSeq([2,1,4])){
-          // プリズムガード: フォトンドロップ（空中214P / 落下打撃投げ風）
           this.bufP=0; this.airAtk={t:0,drop:true}; this.hitConsumed=false;
           this.vy=Math.max(this.vy,1.5); this.vx=this.facing*2.5;
           SFX.dp(); voice(this,'special1',0.85,{force:true,cd:22});
         }
         else if(this.bufP>0||this.bufK>0){ this.bufP=0; this.bufK=0; this.airAtk={t:0}; this.hitConsumed=false; }
-        if(this.y>=GROUND){ this.y=GROUND; this.vy=0; this.vx=0; this.airAtk=null; this.airFb=false; this.state='idle'; }
+        if(this.y>=GROUND){
+          this.y=GROUND; this.vy=0; this.vx=0; this.airAtk=null; this.airFb=false; this.state='idle';
+          this.squashT=6; this.squashMode='land'; spawnDust(this.x, GROUND, 0);
+        }
         break;
-      case 'backdash':{
-        // サヨ限定バックダッシュ: 後方へ減速スライド、全体 dur フレームで通常復帰
+      case 'dash':{
+        // 全キャラ共通 前ステップ（→→）: 鋭く間合いを詰め、後半から攻撃・ジャンプ即派生可
         this.t++;
-        const bd=this.chr.sp.backdash;
-        this.x-=this.facing*Math.max(1.4, bd.spd-this.t*0.2)*(this.chr.spd||1);
-        if(this.t>=bd.dur){ this.state='idle'; this.t=0; }
+        if(this.t===1) spawnDust(this.x, GROUND, this.facing);
+        if(this.t%4===2) spawnAfterimage(this,'speed',9);
+        const spd=Math.max(2.0, (7.4-this.t*0.38)*(this.chr.spd||1));
+        this.x+=this.facing*spd;
+        if(this.t>=5 && (inp.up || this.bufP>0 || this.bufK>0)){
+          this.state='idle'; this.t=0;
+          break;
+        }
+        if(this.t>=13){ this.state='idle'; this.t=0; }
         break;
       }
-      case 'throw':
-        // 専用投げモーション（EXTRA_STD.throw: 掴み→引き込み→投げ放ち）
+      case 'backdash':{
+        // バックステップ（←←）: サヨは専用ロングバックダッシュ、他キャラは軽快な14Fステップ
         this.t++;
-        if(this.t>=22){ this.state='idle'; this.t=0; }
+        if(this.t===1) spawnDust(this.x, GROUND, -this.facing);
+        if(this.t%4===2) spawnAfterimage(this,'speed',9);
+        const bd=this.chr.sp.backdash || {dur:14, spd:6.0};
+        this.x-=this.facing*Math.max(1.4, bd.spd-this.t*0.24)*(this.chr.spd||1);
+        if(this.t>=bd.dur){ this.state='idle'; this.t=0; this.squashT=4; this.squashMode='land'; }
+        break;
+      }
+      case 'throw':{
+        // 同期背負い投げモーション（掴み 0..5 → 背負い担ぎ回転 6..12 → 叩きつけ 13 → 残心 14..22）
+        this.t++;
+        const oppT=this.throwTarget;
+        if(oppT && oppT.state==='thrown'){
+          const d=this.facing;
+          if(this.t<6){
+            oppT.x=Math.max(40,Math.min(W-40, this.x+d*32)); oppT.y=GROUND; oppT.throwRot=0;
+          }else if(this.t<13){
+            const u=(this.t-6)/7;
+            // 背中越しに頭上へ引き上げて前方へ振り下ろす円弧軌道
+            const arcAng = Math.PI*(0.15 + u*0.78);
+            oppT.x=Math.max(38,Math.min(W-38, this.x - d*Math.cos(arcAng)*38));
+            oppT.y=GROUND - Math.sin(arcAng)*64;
+            oppT.throwRot = d * u * Math.PI * 0.85;
+          }else if(this.t===13){
+            oppT.throwRot=0; oppT.thrower=null; this.throwTarget=null;
+            game.lastHitSuper=this.throwSup;
+            game.hitstop=9; game.shake=12;
+            SFX.throwSlam();
+            const slamX=Math.max(42,Math.min(W-42, this.x+d*54));
+            oppT.x=slamX; oppT.y=GROUND-14;
+            spark(slamX,GROUND-24,'#ffd24a',14);
+            spawnBurst(slamX,GROUND-22, this.throwSup?'super':'heavy', '#ffd24a', d);
+            spawnDust(slamX,GROUND,0);
+            oppT.hp=Math.max(0,oppT.hp-this.throwDmg);
+            oppT.flashT=5;
+            if(oppT.hp<=0) voice(oppT,'death1',0.95,{force:true}); else voice(oppT,'damage2',0.82);
+            pushCallout(this.idx, this.throwSup ? 'SUPER THROW!' : 'THROW!', this.throwSup ? '#ffd24a' : '#7fd4ff');
+            oppT.state='fall'; oppT.t=0; oppT.vy=-7.6; oppT.vx=d*4.8;
+            this.meter=Math.min(100,this.meter+10);
+            game.score[this.idx]+=this.throwDmg*105;
+            registerCombo(this, oppT, this.throwDmg);
+            checkKO();
+          }
+        }
+        if(this.t>=22){ this.state='idle'; this.t=0; this.throwTarget=null; }
+        break;
+      }
+      case 'thrown':
+        this.t++;
+        if(!this.thrower || this.thrower.state!=='throw' || this.t>30){
+          this.throwRot=0; this.thrower=null; this.state='fall'; this.t=0; this.vy=-5;
+        }
         break;
       case 'win': case 'ko_wait':
         break;
@@ -1435,19 +1691,24 @@ class Fighter{
           if(inp.cmd==='tatsu'){ this.specialTatsu(); break; }
           if(inp.cmd==='grab'){ this.cmdGrab(opp); break; }
           if(inp.cmd==='wgrab'){
-            // ゴウマ: 零式捕獲（ワープ後の投げ派生）
             const wg=this.chr.sp.warpGrab;
             if(wg && Math.abs(opp.x-this.x)<=wg.range && this.throwable(opp)) this.doThrow(opp,wg.dmg,'throw');
             else this.startAttack('s_hp');
             break;
           }
         }
-        // ←← バックダッシュ（sp.backdash 定義キャラ＝サヨ限定。他キャラは未定義で無反応）
-        if(this.chr.sp.backdash && !inp.down && this.grounded() && this.checkBackdash()){
-          this.state='backdash'; this.t=0;
-          this.hist=[]; this.lastDir=5;   // 再発火防止に履歴クリア
-          SFX.jump();
-          break;
+        // →→ 前ステップ ＆ ←← バックステップ（全キャラ対応で地上戦のスピード感を強化）
+        if(!inp.down && this.grounded()){
+          if(this.checkDash()){
+            this.state='dash'; this.t=0; this.hist=[]; this.lastDir=5;
+            this.squashT=4; this.squashMode='stretch'; SFX.jump();
+            break;
+          }
+          if(this.checkBackdash()){
+            this.state='backdash'; this.t=0; this.hist=[]; this.lastDir=5;
+            SFX.jump();
+            break;
+          }
         }
         if(inp.up && !inp.down){
           this.state='jump'; this.vy=-15.2;
@@ -1541,8 +1802,22 @@ class Fighter{
     }
 
     ctx.save();
-    ctx.translate(f.x, f.y);
+    // ヒットストップ中の被弾微振動（Hit Shake）で打撃の食い込み感を表現
+    const hitShake = (game.hitstop>0 && (f.state==='hit' || (f.state==='fall' && f.t<=2)))
+      ? ((game.hitstop%2)?3.5:-3.5) : 0;
+    ctx.translate(f.x + hitShake, f.y);
+    if(f.state==='thrown' && f.throwRot){
+      ctx.translate(0, -52*f.hitScale);
+      ctx.rotate(f.throwRot);
+      ctx.translate(0, 52*f.hitScale);
+    }
     if(f.facing<0) ctx.scale(-1,1);
+    // 着地・踏み出し時の微細なバネ弾性（ドットを崩さない最大4.5%スクワッシュ）
+    if(f.squashT>0){
+      const sq = (f.squashT/6)*0.045;
+      if(f.squashMode==='stretch') ctx.scale(1-sq*0.7, 1+sq);
+      else ctx.scale(1+sq, 1-sq);
+    }
 
     // 影キャラ > 同キャラミラー(P2青系) の順で色変え
     let base='';
@@ -1556,14 +1831,39 @@ class Fighter{
     ctx.filter='none';
     ctx.restore();
 
-    // 昇龍拳の炎エフェクト（専用対空モーションが無いキャラのみ簡易エフェクトを重ねる）
-    if(f.state==='dp' && !(f.chr.extra && f.chr.extra.dp)){
+    // 必殺技の斬空アーク・旋風リング演出（ケンセイ白閃アーク／リュウジ炎アーク／回転風刃リング）
+    if(f.state==='dp' && f.vy<1.8 && f.t>=3 && f.t<=18){
+      const isKen = f.chr.id==='kenseiNova';
+      const isAoi = f.chr.id==='aoi';
       ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.globalAlpha=0.38;
-      ctx.fillStyle='rgba(255,200,80,1)';
-      ctx.fillRect(f.facing*(-8),-oy*0.92,f.facing*22,-oy*0.32);
-      ctx.globalAlpha=1;
+      ctx.translate(f.x, f.y - 86*f.hitScale);
+      if(f.facing<0) ctx.scale(-1,1);
+      const prog = Math.min(1, (f.t-3)/13);
+      ctx.globalAlpha = (1-prog*0.55)*0.85;
+      ctx.strokeStyle = isKen ? '#e8f8ff' : isAoi ? '#6ef5e8' : '#ffb03a';
+      ctx.lineWidth = isKen ? 10 : 8;
+      ctx.beginPath();
+      ctx.arc(4, 10, 56*f.hitScale, 0.35 - prog*0.3, -1.45 - prog*0.25, true);
+      ctx.stroke();
+      ctx.strokeStyle = isKen ? '#ffd24a' : '#ffffff';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(6, 10, 60*f.hitScale, 0.2 - prog*0.3, -1.35 - prog*0.25, true);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if(f.state==='rush' && f.chr.extra===EXTRA_STD && (!f.rushCfg || (f.rushCfg!==f.chr.sp.sup && f.rushCfg!==f.chr.sp.fb)) && f.t<((f.rushCfg&&f.rushCfg.dur)||22)-4){
+      const isKen = f.chr.id==='kenseiNova';
+      ctx.save();
+      ctx.translate(f.x, f.y - ((f.rushCfg&&f.rushCfg.low)?54:78)*f.hitScale);
+      for(let r=0;r<2;r++){
+        const ph = f.t*0.55 + r*Math.PI;
+        ctx.strokeStyle = isKen ? (r===0?'rgba(235,250,255,0.82)':'rgba(255,216,110,0.60)') : 'rgba(155,225,255,0.62)';
+        ctx.lineWidth = r===0 ? 3.5 : 2;
+        ctx.beginPath();
+        ctx.ellipse(0, r*8-4, 48*f.hitScale, 11, 0, ph, ph+Math.PI*1.35);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -1578,7 +1878,7 @@ function aiTeleport(f,opp){
   f.tpCd=180; f.tpT=24;
   // ワープ元座標に専用ワープ残像スプライト (F_GOUMA[32]) を残す
   if(f.chr.frames && f.chr.frames[32]){
-    game.afterimages.push({x:f.x, y:f.y, facing:f.facing, chr:f.chr, frameArr:f.chr.frames[32], t:0, dur:18});
+    game.afterimages.push({x:f.x, y:f.y, facing:f.facing, chr:f.chr, srcKey:f.chr.img, frameArr:f.chr.frames[32], filt:'hue-rotate(330deg) saturate(220%)', t:0, dur:18});
   }
   spark(f.x,f.y-60,'#ff4a4a',10);
   const side=Math.random()<0.5?1:-1;
@@ -1590,6 +1890,11 @@ function aiThink(f,opp){
   const inp={left:false,right:false,up:false,down:false,punch:false,kick:false,cmd:null};
   if(game.state!=='fight') return inp;
   if(f.chr.id==='gouma' && f.canAct()) aiTeleport(f,opp);
+  // CPUも通常技ヒット直後に低確率で必殺技・超必キャンセルコンボを狙う
+  if(f.state==='atk' && f.cancelWin>0 && opp.inHitstun && Math.random()<0.08){
+    inp.cmd = (f.meter>=100 && Math.random()<0.45) ? 'super' : (f.chr.sp.tatsu && Math.random()<0.45 ? 'tatsu' : 'fb');
+    return inp;
+  }
   const dx=opp.x-f.x, ad=Math.abs(dx);
   const fwd= dx>0?'right':'left', back= dx>0?'left':'right';
 
@@ -1662,7 +1967,7 @@ const game={
   storyChar:0, storyNodes:null, storyIdx:0,
   lastHitSuper:false, superFxT:0,   // スーパーコンボKO背景演出
   superFreeze:0, superActor:null, superName:'',
-  firstHitDone:false, callouts:[], afterimages:[],
+  firstHitDone:false, callouts:[], afterimages:[], comboDisp:[null,null],
 };
 const SUPERFX_DUR=36;   // 約0.6秒（render基準60fps）
 const SUPER_FREEZE_DUR=22;
@@ -1678,6 +1983,17 @@ function triggerSuperFreeze(actor, moveName){
 function pushCallout(side, text, col){
   game.callouts.push({side, text, col:col||'#ffd24a', t:0, dur:48});
   if(game.callouts.length>4) game.callouts.shift();
+}
+function registerCombo(att, def, dmg){
+  if(def.inHitstun && def.comboHitBy===att.idx){
+    att.comboCount++; att.comboDmg+=dmg;
+  }else{
+    att.comboCount=1; att.comboDmg=dmg;
+  }
+  def.inHitstun=true; def.comboHitBy=att.idx;
+  if(att.comboCount>=2){
+    game.comboDisp[att.idx]={count:att.comboCount, dmg:att.comboDmg, t:0, dur:92};
+  }
 }
 let p1=new Fighter(0,CHARS.ryuji);
 let p2=new Fighter(1,CHARS.aoi);
@@ -1727,12 +2043,20 @@ function storyStart(cid){
     usedStages.add(stg);
     // 相手セリフはプレイヤー別に分岐、さらに自キャラの返しを下に表示（掛け合い）。未定義はintroで代替。
     const d=(VS_DIALOG[oid] && VS_DIALOG[oid][cid]) || {opp:o.intro, reply:''};
+    const isRival=(st.rival===oid);
     const lines=['VS  '+o.name,'',...wrapText('「'+d.opp+'」',22)];
     if(d.reply) lines.push('',...wrapText(CHARS[cid].name+'「'+d.reply+'」',22));
-    nodes.push({type:'text', bg:stg, stageNo:i+1, stageTotal:st.route.length,
+    nodes.push({type:'text', bg:stg, stageNo:i+1, stageTotal:st.route.length, isRival,
       oppChar:o.char, oppName:o.name, oppLines:wrapText('「'+d.opp+'」',26),
       replyLines:d.reply ? wrapText('「'+d.reply+'」',26) : [], lines});
-    nodes.push({type:'fight', opp:o.char, oppName:o.name, stage:stg});
+    nodes.push({type:'fight', opp:o.char, oppName:o.name, stage:stg, isRival});
+    // ZERO3風 試合後勝利メッセージ画面（最終戦ゴウマ撃破時はそのままエンディングへ直行）
+    if(oid!=='gouma'){
+      const wqMap=WIN_QUOTES[cid]||{};
+      const wq=wqMap[oid] || wqMap.default || '先へ進む。まだ戦いは終わっていない。';
+      nodes.push({type:'text', winQuote:true, bg:stg, stageNo:i+1, stageTotal:st.route.length,
+        oppName:o.name, lines:wrapText('「'+wq+'」',23)});
+    }
   }
   const endStage = {ryuji:'tropical',aoi:'harbor',bront:'harbor',sayo:'neon',kenseiNova:'temple',prismGuard:'tropical'}[cid] || 'tropical';
   nodes.push({type:'text', bg:'helipad', ending:true, lines:[...wrapText(st.ending,24),'','── '+CHARS[cid].name+'  STORY CLEAR ──']});
@@ -1751,6 +2075,8 @@ function enterStoryNode(){
   if(n.type==='text'){
     n.enterFrame=game.frame;
     game.state='story';
+    if(n.isRival) SFX.superFlash();
+    else if(n.winQuote) voice({chr:CHARS[game.storyChar]}, 'win1', 0.86, {force:true});
   }else{
     p1=new Fighter(0,CHARS[game.storyChar]);
     p2=new Fighter(1,CHARS[n.opp]);
@@ -1762,12 +2088,12 @@ function startRound(n){
   game.round=n;
   p1.reset(W/2-180, 1);
   p2.reset(W/2+180,-1);
-  projectiles=[]; particles=[];
+  projectiles=[]; particles=[]; fxBursts=[];
   game.timer=99*60;
   game.lastHitSuper=false; game.superFxT=0;
   game.superFreeze=0; game.superActor=null; game.superName='';
-  game.firstHitDone=false; game.callouts=[]; game.afterimages=[];
-  game.state='intro'; game.stateTimer=165;
+  game.firstHitDone=false; game.callouts=[]; game.afterimages=[]; game.comboDisp=[null,null];
+  game.state='intro'; game.stateTimer=(n===1)?186:148;
   SFX.round();
 }
 
@@ -1790,18 +2116,25 @@ function resolveAttack(att,def){
   if(def.inpBack && def.grounded() && ['idle','walk','crouch','block'].includes(def.state)){
     const chip=info.special?Math.ceil(info.dmg/4):0;
     def.enterBlock(14,chip,dir,def.state==='crouch'||def.crouchHeld);
+    if(att.state==='atk' && att.atk && !att.atk.mash) att.cancelWin=13;
     att.meter=Math.min(100,att.meter+4);
     spark(px,py,'#9ad',5);
+    spawnBurst(px,py,'guard','#7fd4ff',dir);
     SFX.block();
     game.hitstop=4;
   }else{
     const wasCounter = (def.state==='atk' || def.state==='fb');
     def.takeHit(info.dmg,dir,info.kd);
+    if(att.state==='atk' && att.atk && !att.atk.mash) att.cancelWin=15;
+    registerCombo(att, def, info.dmg);
     if(!game.firstHitDone){ game.firstHitDone=true; pushCallout(att.idx,'FIRST ATTACK!','#ffd24a'); annVoice('first',0.86); }
     else if(wasCounter){ pushCallout(att.idx,'COUNTER!','#ff6a3a'); annVoice('counter',0.80); SFX.counter(); game.shake=Math.max(game.shake,10); game.hitstop=Math.max(game.hitstop,10); }
     att.meter=Math.min(100,att.meter+12);
     game.score[att.idx]+=info.dmg*105;
-    spark(px,py,info.heavy?'#ffd24a':'#ff8844',info.heavy?12:8);
+    const isKenSp = att.chr.id==='kenseiNova' && (info.special || info.heavy);
+    const spCol = isKenSp ? '#e8f8ff' : (info.heavy ? '#ffd24a' : '#ff8844');
+    spark(px,py,spCol,info.heavy?12:8);
+    spawnBurst(px,py, game.lastHitSuper?'super':(info.heavy||info.special?'heavy':'light'), spCol, dir);
     if(info.heavy){ SFX.heavy(info.btn); game.shake=8; game.hitstop=9; }
     else { SFX.hit(info.btn,info.str); game.hitstop=6; }
   }
@@ -1812,6 +2145,7 @@ function resolveProjectiles(){
   for(const pr of projectiles){
     if(pr.dead) continue;
     pr.t++; pr.x+=pr.vx;
+    if(pr.hitCd>0) pr.hitCd--;
     if(pr.vy){ pr.y+=pr.vy; if(pr.y>=GROUND-8){ spark(pr.x,GROUND-8,'#f84',8); pr.dead=true; continue; } }
     if(pr.x<-40||pr.x>W+40||pr.t>pr.life){ pr.dead=true; continue; }
     // 弾同士の相殺
@@ -1821,27 +2155,39 @@ function resolveProjectiles(){
         if(pr.sup&&!o.sup){ o.dead=true; }
         else if(o.sup&&!pr.sup){ pr.dead=true; }
         else { pr.dead=true; o.dead=true; }
-        spark((o.x+pr.x)/2,pr.y,'#aef',10);
+        const midX=(o.x+pr.x)/2;
+        spark(midX,pr.y,'#aef',12);
+        spawnBurst(midX,pr.y,'heavy','#bfefff',1);
         SFX.block();
       }
     }
-    if(pr.dead) continue;
+    if(pr.dead || pr.hitCd>0) continue;
     const def=(pr.owner===p1)?p2:p1;
     if(def.invul()) continue;
     const box={x:pr.x-pr.r,y:pr.y-pr.r,w:pr.r*2,h:pr.r*2};
     if(rectOverlap(box,def.hurtbox())){
-      pr.dead=true;
+      pr.hitsLeft=(pr.hitsLeft||1)-1;
+      const finalHit=(pr.hitsLeft<=0);
       game.lastHitSuper=!!pr.sup;
       const dir=Math.sign(pr.vx)||1;
       if(def.inpBack && def.grounded() && ['idle','walk','crouch','block'].includes(def.state)){
-        def.enterBlock(16,Math.ceil(pr.dmg/4),dir,def.state==='crouch'||def.crouchHeld);
-        spark(pr.x,pr.y,'#9ad',6); SFX.block(); game.hitstop=4;
+        def.enterBlock(finalHit?16:10, Math.max(1,Math.ceil(pr.dmg/4)), dir, def.state==='crouch'||def.crouchHeld);
+        spark(pr.x,pr.y,'#9ad',6); spawnBurst(pr.x,pr.y,'guard','#7fd4ff',dir);
+        SFX.block(); game.hitstop=3;
+        if(finalHit) pr.dead=true; else { pr.hitCd=4; pr.x-=pr.vx*0.62; }
       }else{
-        def.takeHit(pr.dmg,dir,pr.sup);
-        pr.owner.meter=Math.min(100,pr.owner.meter+10);
+        const willKO=(def.hp-pr.dmg<=0);
+        const kd=pr.sup ? (finalHit||willKO) : false;
+        def.takeHit(pr.dmg,dir,kd);
+        if(!game.firstHitDone){ game.firstHitDone=true; pushCallout(pr.owner.idx,'FIRST ATTACK!','#ffd24a'); annVoice('first',0.86); }
+        registerCombo(pr.owner, def, pr.dmg);
+        if(!pr.sup) pr.owner.meter=Math.min(100,pr.owner.meter+10);
         game.score[pr.owner.idx]+=pr.dmg*105;
-        spark(pr.x,pr.y,pr.sup?'#ffb44d':'#7fd4ff',pr.sup?16:9);
-        if(pr.sup){ SFX.heavy(); game.shake=10; game.hitstop=10; } else { SFX.hit(); game.hitstop=6; }
+        const bCol=pr.kensei?'#e8f8ff':(pr.sup?'#ffb44d':'#7fd4ff');
+        spark(pr.x,pr.y,bCol,pr.sup?14:9);
+        spawnBurst(pr.x,pr.y, pr.sup?(finalHit||willKO?'super':'heavy'):'light', bCol, dir);
+        if(pr.sup){ SFX.heavy(); game.shake=finalHit?12:7; game.hitstop=finalHit?10:5; } else { SFX.hit(); game.hitstop=6; }
+        if(finalHit||willKO) pr.dead=true; else { pr.hitCd=4; pr.x-=pr.vx*0.65; }
       }
       checkKO();
     }
@@ -1890,6 +2236,10 @@ function step(){
   game.callouts=game.callouts.filter(c=>c.t<c.dur);
   for(const a of game.afterimages) a.t++;
   game.afterimages=game.afterimages.filter(a=>a.t<a.dur);
+  for(let i=0;i<2;i++){
+    const cd=game.comboDisp[i];
+    if(cd && ++cd.t>=cd.dur) game.comboDisp[i]=null;
+  }
   if(game.superFreeze>0){
     // スーパーコンボ暗転フリーズ中: 演出だけ進め、入力履歴は維持
     game.superFreeze--;
@@ -1965,12 +2315,19 @@ function step(){
     }
     case 'intro':{
       p1.update(EMPTY_INP,p2); p2.update(EMPTY_INP,p1);
+      updParticles();
       game.stateTimer--;
-      if(game.stateTimer===158){
+      // ラウンド1開幕: 主人公が気合溜めポーズ＆名乗りボイス＋足元闘気ダスト
+      if(game.round===1 && game.stateTimer===178){
+        voice(p1, 'start1', 0.88, {force:true});
+        spawnDust(p1.x, GROUND, 0); spawnDust(p2.x, GROUND, 0);
+      }
+      const annAt = (game.round===1) ? 116 : 142;
+      if(game.stateTimer===annAt){
         const rk = game.round===1 ? 'round1' : game.round===2 ? 'round2' : 'final';
         annVoice(rk, 0.96);
       }
-      if(game.stateTimer===38){ SFX.round(); annVoice('fight', 1.0); }
+      if(game.stateTimer===36){ SFX.round(); annVoice('fight', 1.0); }
       if(game.stateTimer<=0) game.state='fight';
       break;
     }
@@ -2373,11 +2730,44 @@ function drawThinBeam(pr){
 }
 function drawProj(pr){
   if(pr.beamThin){ drawThinBeam(pr); return; }
-  const a=pr.t/2;
+  const a=pr.t/2, dir=Math.sign(pr.vx)||1;
   ctx.save(); ctx.translate(pr.x,pr.y);
+  if(pr.kensei){
+    // ケンセイ専用「白閃」プラズマ気弾（閃光弾 / 超必・白閃覇）
+    for(let i=1;i<=7;i++){
+      const off=-dir*(i*pr.r*0.58+5);
+      const r=Math.max(4,pr.r*(1.05-i*0.12));
+      ctx.fillStyle = pr.sup
+        ? `rgba(210,242,255,${0.62-i*0.08})`
+        : `rgba(185,232,255,${0.54-i*0.07})`;
+      ctx.beginPath(); ctx.ellipse(off, Math.sin(a*1.4+i)*3.5, r*1.2, r*0.78, 0, 0, Math.PI*2); ctx.fill();
+    }
+    if(pr.sup){
+      // 白閃覇: 二重黄金＆白銀の衝撃波リング
+      ctx.strokeStyle='rgba(255,216,90,0.85)'; ctx.lineWidth=3.5;
+      ctx.beginPath(); ctx.ellipse(-dir*6, 0, pr.r*0.7, pr.r*1.42, 0, 0, Math.PI*2); ctx.stroke();
+    }
+    const rg=ctx.createRadialGradient(0,0,pr.r*0.15,0,0,pr.r*1.25);
+    rg.addColorStop(0,'#ffffff');
+    rg.addColorStop(0.55, pr.sup?'#e6f9ff':'#bceeff');
+    rg.addColorStop(1,'rgba(120,210,255,0)');
+    ctx.fillStyle=rg;
+    ctx.beginPath(); ctx.arc(0,0,pr.r*1.25,0,Math.PI*2); ctx.fill();
+    // 鋭い十字閃光ブレード
+    ctx.strokeStyle=pr.sup?'#ffd24a':'#ffffff'; ctx.lineWidth=pr.sup?3.5:2.5;
+    const fl=pr.r*(pr.sup?1.55:1.25);
+    ctx.beginPath();
+    ctx.moveTo(-fl*1.2,0); ctx.lineTo(fl*0.9,0);
+    ctx.moveTo(0,-fl*0.95); ctx.lineTo(0,fl*0.95);
+    ctx.stroke();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.arc(0,0,pr.r*0.48,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    return;
+  }
   // 螺旋の尾
   for(let i=1;i<=6;i++){
-    const off=-Math.sign(pr.vx)*(i*pr.r*0.62+6);
+    const off=-dir*(i*pr.r*0.62+6);
     const r=Math.max(4,pr.r*(1-i*0.12));
     ctx.fillStyle= (pr.sup||pr.warm)
       ? `rgba(255,${160-i*18},40,${0.55-i*0.09})`
@@ -2446,8 +2836,8 @@ function drawTitle(){
   pxText('ENTERで開始 / ESCでタイトルへ',W/2,354,15,'#cbb');
   pxText('1P: WASD移動  F=パンチ G=キック',W/2,388,14,'#8fd');
   pxText('2P: 矢印キー移動  K=パンチ L=キック',W/2,410,14,'#f9a');
-  pxText('通常技: ボタン＋ニュートラル/前/後で 弱・中・強  しゃがみ対応',W/2,432,13,'#ffd24a');
-  pxText('飛び道具:↓↘→P  対空:→↓↘P  突進/移動:↓↙←K  投げ:接近して前＋P',W/2,452,13,'#ffd24a');
+  pxText('通常技: ボタン＋N/前/後で弱・中・強 (ヒット時に必殺技キャンセル可!)  ステップ:→→/←←',W/2,432,12,'#ffd24a');
+  pxText('飛び道具:↓↘→P  対空:→↓↘P  突進:↓↙←K  投げ:接近前＋P  空中受身:吹き飛び中↑＋P/K',W/2,452,12,'#ffd24a');
   pxText('超必: ゲージMAXで ↓↘→K   ブロント: ←↙↓↘→P コマ投げ   M: BGM',W/2,470,13,'#ffd24a');
   pxText('プリズムガード: ↓↘→P ビーム / ↓↙←K 足元ビーム / ↓↘→↓↘→P 巨大ビーム超必',W/2,488,12,'#7fd4ff');
   pxText('BGM/SFX: SF4風オリジナルDSP音源 / VOICE: ZERO3風合成＋フリーボイス素材',W/2,501,10,'#776655');
@@ -2462,7 +2852,9 @@ function drawCharPreview(key,cx,baseY,scale,filt,flipX,useWin){
   }else if(useWin && c.frames && c.roles && c.roles.win!=null && c.frames[c.roles.win]){
     fr=c.frames[c.roles.win];
   }else if(c.frames){
-    fr=c.frames[c.roles.idle[0]];
+    const idleArr = (c.roles && c.roles.idle) || [0];
+    const idx = idleArr[Math.floor((game.frame + (flipX?9:0))/16) % idleArr.length];
+    fr=c.frames[idx] || c.frames[idleArr[0]];
   }
   if(!src || !fr) return;
   const [sx,sy,sw,sh,fx,footY]=fr;
@@ -2606,21 +2998,73 @@ function drawEpilogueStory(n,me){
   if(t>70 && game.frame%40<28) pxText('▶ ENTER', W-90, H-40, 17, '#fff');
 }
 
+function drawWinQuoteStory(n,me){
+  // ストZERO3風 勝利メッセージ画面（WIN QUOTE）
+  const t=Math.max(0, game.frame-(n.enterFrame||game.frame));
+  const inT=easeOutCubic(t/28);
+  drawBG();
+  ctx.fillStyle='rgba(4,8,24,.70)'; ctx.fillRect(0,0,W,H);
+  // 斜めスピード帯装飾
+  ctx.save();
+  ctx.fillStyle='rgba(255,210,74,.10)';
+  ctx.beginPath(); ctx.moveTo(0,95); ctx.lineTo(W,55); ctx.lineTo(W,145); ctx.lineTo(0,185); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // 上部バナー
+  ctx.fillStyle='rgba(12,22,56,.90)'; ctx.fillRect(0,16,W,46);
+  ctx.fillStyle='#ffd24a'; ctx.fillRect(0,16,W,2); ctx.fillRect(0,62,W,2);
+  pxText('STAGE '+n.stageNo+' CLEAR   ──   WINNER : '+me.name, W/2, 40, 21, '#ffd24a');
+  // 左側: 勝利ポーズクローズアップ
+  const bob=Math.sin(t/18)*3;
+  const charX=156 - 75*(1-inT);
+  ctx.save(); ctx.globalAlpha=inT;
+  drawCharPreview(game.storyChar, charX, 446+bob, Math.min(1.58, 1.44*(me.scale/1.13)), '', false, true);
+  ctx.restore();
+  // 右側: セリフカード
+  const bx=272, by=138, bw=W-306, bh=246;
+  ctx.fillStyle='rgba(8,14,34,.90)'; ctx.fillRect(bx,by,bw,bh);
+  ctx.strokeStyle='#7fd4ff'; ctx.lineWidth=2.5; ctx.strokeRect(bx,by,bw,bh);
+  ctx.fillStyle='#ffd24a'; ctx.fillRect(bx,by,6,bh);
+  pxText('WIN QUOTE  ( vs '+n.oppName+' )', bx+22, by+30, 15, '#7fd4ff', 'left');
+  for(let i=0;i<n.lines.length;i++){
+    const a=easeOutCubic((t-8-i*8)/20);
+    if(a<=0) continue;
+    ctx.save(); ctx.globalAlpha=a;
+    pxText(n.lines[i], bx+24, by+78+i*34, 19, '#ffffff', 'left');
+    ctx.restore();
+  }
+  if(t>20 && game.frame%40<28) pxText('▶ ENTER  NEXT STAGE', W-138, H-42, 16, '#ffd24a');
+}
+
 function drawStory(){
   const me=CHARS[game.storyChar];
   const n=game.storyNodes[game.storyIdx];
   if(n.epilogue){ drawEpilogueStory(n,me); return; }
   if(n.ending){ drawEndingStory(n,me); return; }
+  if(n.winQuote){ drawWinQuoteStory(n,me); return; }
   const t=Math.max(0, game.frame-(n.enterFrame||game.frame));
   const inT=easeOutCubic(t/26);
   drawBG();
   if(n.oppChar){
-    // 対戦前掛け合い: 左右に両キャラが向かい合って対峙＋下部ダイアログ枠
-    ctx.fillStyle='rgba(4,6,18,.60)'; ctx.fillRect(0,0,W,H);
-    const stageLbl = n.stageNo===n.stageTotal ? 'FINAL STAGE' : ('STAGE '+n.stageNo+' / '+n.stageTotal);
-    ctx.fillStyle='rgba(10,16,38,.82)'; ctx.fillRect(0,14,W,46);
-    ctx.fillStyle='#ffd24a'; ctx.fillRect(0,14,W,2); ctx.fillRect(0,60,W,2);
-    pxText(stageLbl+'   ──   VS  '+n.oppName, W/2, 38, 22, '#ffd24a');
+    // 対戦前掛け合い: 左右に両キャラが向かい合って対峙＋下部ダイアログ枠（RIVAL MATCH 特別演出対応）
+    ctx.fillStyle=n.isRival ? 'rgba(22,4,14,.64)' : 'rgba(4,6,18,.60)';
+    ctx.fillRect(0,0,W,H);
+    const stageLbl = n.stageNo===n.stageTotal ? 'FINAL STAGE' : (n.isRival ? '★  RIVAL  MATCH  ★' : ('STAGE '+n.stageNo+' / '+n.stageTotal));
+    ctx.fillStyle=n.isRival ? 'rgba(64,10,24,.90)' : 'rgba(10,16,38,.82)';
+    ctx.fillRect(0,14,W,46);
+    ctx.fillStyle=n.isRival ? '#ff5a2a' : '#ffd24a';
+    ctx.fillRect(0,14,W,2.5); ctx.fillRect(0,60,W,2.5);
+    pxText(stageLbl+'   ──   VS  '+n.oppName, W/2, 38, 22, n.isRival ? '#ffd24a' : '#ffd24a');
+
+    // RIVAL MATCH 中央スパーク＆VSエンブレム
+    if(n.isRival || n.stageNo===n.stageTotal){
+      ctx.save();
+      const pulse=0.7+0.3*Math.sin(t*0.2);
+      ctx.strokeStyle=n.isRival?`rgba(255,120,60,${0.45*pulse})`:`rgba(160,220,255,${0.4*pulse})`;
+      ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(W/2,68); ctx.lineTo(W/2+(Math.sin(t*0.7)*8),195); ctx.lineTo(W/2,324); ctx.stroke();
+      pxText('VS', W/2, 200, 44, n.isRival?'#ff6a2a':'#ffd24a');
+      ctx.restore();
+    }
 
     // 左: 主人公 / 右: 相手キャラ（反転対峙）
     const meX = 165 - 60*(1-inT);
@@ -2720,17 +3164,19 @@ function render(){
   drawHUD();
   ctx.save();
   ctx.translate(_shx,_shy);
-  // 残像描画（ゴウマ・零式転移等）
+  // 残像描画（ZERO3風スーパーコンボ＆スピード残像・拡張シート対応）
   for(const a of game.afterimages){
-    const img=IMGS[a.chr.img];
+    const img=IMGS[a.srcKey || a.chr.img];
     if(!img || !a.frameArr) continue;
     const [sx,sy,sw,sh,cx,fy]=a.frameArr;
     const sc=a.chr.scale;
     ctx.save();
-    ctx.globalAlpha=Math.max(0, 0.72*(1-a.t/a.dur));
+    ctx.globalAlpha=Math.max(0, 0.58*(1-a.t/a.dur));
+    if(a.filt) ctx.filter=a.filt;
     ctx.translate(a.x, a.y);
     if(a.facing<0) ctx.scale(-1,1);
     ctx.drawImage(img, sx,sy,sw,sh, -cx*sc,-fy*sc, sw*sc,sh*sc);
+    ctx.filter='none';
     ctx.restore();
   }
   if(game.superFreeze>0 && game.superActor){
@@ -2764,11 +3210,67 @@ function render(){
   }else{
     p1.draw(); p2.draw();
   }
+  // ZERO3風クロスヒットスパーク・ガードシールド・足元ダストリング描画
+  for(const b of fxBursts){
+    const prog=b.t/b.dur, inv=1-prog;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    if(b.kind==='dust'){
+      ctx.strokeStyle=`rgba(235,230,218,${inv*0.55})`;
+      ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.ellipse(0,-2, 10+prog*26, 3+prog*6, 0, 0, Math.PI*2); ctx.stroke();
+    }else if(b.kind==='guard'){
+      if(b.dir<0) ctx.scale(-1,1);
+      ctx.strokeStyle=`rgba(120,215,255,${inv*0.92})`; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.arc(0,0, 14+prog*22, -1.15, 1.15); ctx.stroke();
+      ctx.strokeStyle=`rgba(255,255,255,${inv*0.85})`; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(-4,0, 9+prog*16, -0.95, 0.95); ctx.stroke();
+    }else{
+      const rad = (b.kind==='super'?46 : b.kind==='heavy'?34 : 22) * (0.35 + prog*0.85);
+      ctx.globalAlpha=Math.min(1, inv*1.3);
+      // 衝撃波リング
+      ctx.strokeStyle=b.col; ctx.lineWidth=b.kind==='super'?4:2.5;
+      ctx.beginPath(); ctx.arc(0,0, rad*0.72, 0, Math.PI*2); ctx.stroke();
+      // 鋭い十字＆斜めクロススラッシュ
+      ctx.rotate(b.rot + prog*0.35);
+      const rays = b.kind==='light' ? 4 : 8;
+      for(let i=0;i<rays;i++){
+        const ang=(i/rays)*Math.PI*2;
+        const len=(i%2===0 ? rad*1.25 : rad*0.72);
+        ctx.strokeStyle=(i%2===0)?'#ffffff':b.col;
+        ctx.lineWidth=(i%2===0)?(b.kind==='super'?4:3):2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang)*3, Math.sin(ang)*3);
+        ctx.lineTo(Math.cos(ang)*len, Math.sin(ang)*len);
+        ctx.stroke();
+      }
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.arc(0,0, Math.max(2, rad*0.24*inv), 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
   for(const p of particles){
     ctx.fillStyle=p.col;
     ctx.fillRect(p.x-2,p.y-2, p.life>6?5:3, p.life>6?5:3);
   }
   ctx.restore();
+  // ストZERO3風 連続ヒット COMBO カウンター表示
+  for(let side=0;side<2;side++){
+    const cd=game.comboDisp[side];
+    if(!cd) continue;
+    const pop = cd.t<8 ? (1 + (8-cd.t)*0.06) : 1;
+    const alpha = cd.t>cd.dur-16 ? (cd.dur-cd.t)/16 : 1;
+    const cx = side===0 ? 124 : W-124;
+    const cy = 166;
+    ctx.save();
+    ctx.globalAlpha=Math.max(0,alpha);
+    ctx.translate(cx, cy);
+    ctx.scale(pop, pop);
+    const numCol = cd.count>=4 ? '#ff5a2a' : cd.count>=3 ? '#ffd24a' : '#7fd4ff';
+    pxText(cd.count+' HIT', 0, -10, 30, numCol);
+    pxText('COMBO!  ('+cd.dmg+' DMG)', 0, 16, 13, '#ffffff');
+    ctx.restore();
+  }
   // スーパーコンボ発動カットイン帯（HUD下に表示）
   if(game.superFreeze>0 && game.superActor){
     const prog=1-(game.superFreeze/SUPER_FREEZE_DUR);
@@ -2795,8 +3297,9 @@ function render(){
   }
   // 状態テキスト
   if(game.state==='intro'){
-    if(game.stateTimer>38) pxText(game.round>=3?'FINAL ROUND':'ROUND '+game.round,W/2,H/2-30,52,'#ffd24a');
-    else pxText('FIGHT!',W/2,H/2-30,64,'#ff5a2a');
+    const roundShowTop = (game.round===1) ? 124 : 148;
+    if(game.stateTimer<=roundShowTop && game.stateTimer>36) pxText(game.round>=3?'FINAL ROUND':'ROUND '+game.round,W/2,H/2-30,52,'#ffd24a');
+    else if(game.stateTimer<=36) pxText('FIGHT!',W/2,H/2-30,64,'#ff5a2a');
   }
   if(game.state==='ko' && game.stateTimer>60){
     pxText(game.koText,W/2,H/2-40,game.koText==='K.O.'?96:56,'#ff2a2a');
